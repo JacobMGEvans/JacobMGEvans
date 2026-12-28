@@ -1,0 +1,45 @@
+name: Update Profile Stats
+
+on:
+  schedule:
+    - cron: '0 0,12 * * *'
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+    paths:
+      - '.github/scripts/generate-stats.mjs'
+      - '.github/workflows/update-profile-stats.yml'
+
+permissions:
+  contents: write
+
+jobs:
+  update-stats:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Generate live GitHub telemetry SVGs
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_USERNAME: JacobMGEvans
+        run: node .github/scripts/generate-stats.mjs
+
+      - name: Commit updated stats if changed
+        run: |
+          if git diff --quiet -- .github/assets/; then
+            echo "Stats unchanged; nothing to commit."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add .github/assets/stats.json .github/assets/stats-dark.svg .github/assets/stats-light.svg .github/assets/activity-dark.svg .github/assets/activity-light.svg
+          git commit -m "chore(profile): refresh live GitHub stats [skip ci]"
+          git push
