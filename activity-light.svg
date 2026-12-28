@@ -62,7 +62,7 @@
     <!-- Heatmap Panel -->
     <text x="356" y="38" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="10.5" font-weight="600" letter-spacing="0.10em" fill="#475569">52-WEEK CONTRIBUTION CADENCE</text>
     <rect x="776" y="24" width="114" height="20" rx="10" fill="rgba(2,132,199,0.08)" stroke="rgba(2,132,199,0.24)" stroke-width="1"/>
-    <text x="833" y="37.5" text-anchor="middle" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="9.5" font-weight="600" fill="#0369a1">340 / 365 ACTIVE</text>
+    <text x="833" y="37.5" text-anchor="middle" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="9.5" font-weight="600" fill="#0369a1">341 / 365 ACTIVE</text>
 
     <text x="368.0" y="60" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="9" fill="#64748b">Jan</text>
 <text x="408.0" y="60" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="9" fill="#64748b">Feb</text>
@@ -436,10 +436,10 @@
 <rect x="868.0" y="108.0" width="8" height="8" rx="2.1" fill="#bae6fd"><title>2026-12-24: 1 contribution</title></rect>
 <rect x="868.0" y="118.0" width="8" height="8" rx="2.1" fill="#bae6fd"><title>2026-12-25: 18 contributions</title></rect>
 <rect x="868.0" y="128.0" width="8" height="8" rx="2.1" fill="#c026d3"><title>2026-12-26: 139 contributions</title></rect>
-<rect x="878.0" y="68.0" width="8" height="8" rx="2.1" fill="#c026d3"><title>2026-12-27: 419 contributions</title></rect>
-<rect x="878.0" y="78.0" width="8" height="8" rx="2.1" fill="#edf2f7"><title>2026-12-28: 0 contributions</title></rect>
+<rect x="878.0" y="68.0" width="8" height="8" rx="2.1" fill="#c026d3"><title>2026-12-27: 498 contributions</title></rect>
+<rect x="878.0" y="78.0" width="8" height="8" rx="2.1" fill="#0284c7"><title>2026-12-28: 86 contributions</title></rect>
 
-    <text x="356" y="167" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="9.2" fill="#64748b">peak day: 419 contributions</text>
+    <text x="356" y="167" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="9.2" fill="#64748b">peak day: 498 contributions</text>
     <text x="799" y="167" text-anchor="end" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="9" fill="#64748b">Less</text>
     <rect x="806" y="159.5" width="8.5" height="8.5" rx="2" fill="#edf2f7"/>
 <rect x="817" y="159.5" width="8.5" height="8.5" rx="2" fill="#bae6fd"/>
