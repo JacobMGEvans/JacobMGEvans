@@ -9,6 +9,7 @@ on:
       - main
     paths:
       - '.github/scripts/generate-stats.mjs'
+      - '.github/scripts/sync-devto.mjs'
       - '.github/workflows/update-profile-stats.yml'
 
 permissions:
@@ -32,14 +33,17 @@ jobs:
           GITHUB_USERNAME: JacobMGEvans
         run: node .github/scripts/generate-stats.mjs
 
-      - name: Commit updated stats if changed
+      - name: Sync latest DEV.to posts
+        run: node .github/scripts/sync-devto.mjs
+
+      - name: Commit updated stats and posts if changed
         run: |
-          if git diff --quiet -- .github/assets/; then
-            echo "Stats unchanged; nothing to commit."
+          if git diff --quiet -- .github/assets/ README.md; then
+            echo "Stats and DEV.to posts unchanged; nothing to commit."
             exit 0
           fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add .github/assets/stats.json .github/assets/stats-dark.svg .github/assets/stats-light.svg .github/assets/activity-dark.svg .github/assets/activity-light.svg
-          git commit -m "chore(profile): refresh live GitHub stats [skip ci]"
+          git add .github/assets/stats.json .github/assets/stats-dark.svg .github/assets/stats-light.svg .github/assets/activity-dark.svg .github/assets/activity-light.svg .github/assets/repo-*.svg README.md
+          git commit -m "chore(profile): refresh live GitHub stats and posts [skip ci]"
           git push

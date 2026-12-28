@@ -111,13 +111,21 @@ I build developer tools, resilient cloud systems, and welcoming open-source comm
 ### Writing & Podcasts
 
 <details open>
-<summary><strong>Featured Articles, Talks &amp; Resources</strong></summary>
+<summary><strong>Latest from DEV.to &amp; Featured Appearances</strong></summary>
 
 <br />
 
 - 🎙️ [Guest on PodRocket (LogRocket) — Cloudflare Workers](https://podrocket.logrocket.com/cloudflare-workers)
+
+<!-- DEVTO:START -->
 - ✍️ [Mentorship To Me](https://dev.to/jacobmgevans/mentorship-to-me-fg7) · <sub>Apr 2025</sub>
 - ✍️ [Mathematical Magic with JS Sets: Demystifying](https://dev.to/jacobmgevans/mathematical-magic-with-js-sets-demystifying-41g4) · <sub>Feb 2025</sub>
+- ✍️ [Clerk in 2023: A Year in Review](https://dev.to/clerk/clerk-in-2023-a-year-in-review-4dc8) · <sub>Jan 2024</sub>
+- ✍️ [Updated Pricing: 10,000 MAUs Free, and a new “Pro Plan”](https://dev.to/clerk/updated-pricing-10000-maus-free-and-a-new-pro-plan-5gaa) · <sub>Nov 2023</sub>
+<!-- DEVTO:END -->
+
+<sub>**Classics &amp; Learning Resources**</sub>
+
 - 📚 [JavaScript Resources: Podcasts, Books, Videos, and Tutorials](https://dev.to/jacobmgevans/javascript-resources-podcasts-books-videos-and-tutorials-4a6e)
 - 🎧 [More Podcasts and Video Programming Resources](https://dev.to/jacobmgevans/more-podcasts-and-video-programming-resources-5a8k)
 - 🎧 [Should You Listen to Podcasts?](https://dev.to/jacobmgevans/should-you-listen-to-podcasts-4m5j)
