@@ -327,7 +327,7 @@
       }
     ]
   },
-  "privateMetricsLive": true,
+  "privateMetricsLive": false,
   "featuredRepos": [
     {
       "slug": "tutorial-quest",

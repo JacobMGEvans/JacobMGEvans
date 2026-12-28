@@ -206,7 +206,7 @@
 
     <!-- Footer -->
     <line x1="30" y1="340" x2="890" y2="340" stroke="rgba(15,23,42,0.09)" stroke-width="1"/>
-    <text x="30" y="356" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="9" fill="#64748b">Auto-synced via GitHub Actions · anonymized private metrics</text>
+    <text x="30" y="356" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="9" fill="#64748b">Auto-synced via GitHub Actions · private snapshot 2026-12-28</text>
     <text x="890" y="356" text-anchor="end" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="9" fill="#64748b">Updated 2026-12-28 UTC</text>
   </g>
   <rect x="0.5" y="0.5" width="919" height="367" rx="16" fill="none" stroke="rgba(15,23,42,0.14)" stroke-width="1"/>
