@@ -3,30 +3,59 @@ import path from 'node:path';
 
 const USERNAME = process.env.GITHUB_USERNAME || 'JacobMGEvans';
 const TOKEN = process.env.GITHUB_TOKEN || '';
+const PRIVATE_TOKEN = process.env.PROFILE_STATS_TOKEN || '';
 const OUT_DIR = path.resolve(process.cwd(), process.env.STATS_OUT_DIR || '.github/assets');
 const DATA_PATH = path.join(OUT_DIR, 'stats.json');
 
 fs.mkdirSync(OUT_DIR, { recursive: true });
 
-function ghHeaders(extra = {}) {
+function ghHeaders(extra = {}, token = TOKEN) {
   const headers = {
     'User-Agent': `${USERNAME}-profile-stats/1.0`,
     Accept: 'application/vnd.github+json',
     ...extra,
   };
-  if (TOKEN) headers.Authorization = `Bearer ${TOKEN}`;
+  if (token) headers.Authorization = `Bearer ${token}`;
   return headers;
 }
 
-async function fetchJson(url, retries = 2) {
+async function fetchJsonWithHeaders(url, retries = 2, token = TOKEN) {
   for (let attempt = 0; attempt <= retries; attempt++) {
-    const res = await fetch(url, { headers: ghHeaders() });
-    if (res.ok) return res.json();
+    const res = await fetch(url, { headers: ghHeaders({}, token) });
+    if (res.status === 204) return { data: null, headers: res.headers };
+    if (res.ok) return { data: await res.json(), headers: res.headers };
     if (attempt < retries && (res.status >= 500 || res.status === 429)) {
       await new Promise((r) => setTimeout(r, 800 * (attempt + 1)));
       continue;
     }
     throw new Error(`HTTP ${res.status} for ${url}: ${(await res.text()).slice(0, 200)}`);
+  }
+}
+
+async function fetchJson(url, retries = 2, token = TOKEN) {
+  const { data } = await fetchJsonWithHeaders(url, retries, token);
+  return data;
+}
+
+async function fetchGraphql(query, token, retries = 2) {
+  for (let attempt = 0; attempt <= retries; attempt++) {
+    const res = await fetch('https://api.github.com/graphql', {
+      method: 'POST',
+      headers: ghHeaders({ 'Content-Type': 'application/json' }, token),
+      body: JSON.stringify({ query }),
+    });
+    if (res.ok) {
+      const json = await res.json();
+      if (json.errors?.length) {
+        throw new Error(`GraphQL error: ${json.errors.map((e) => e.message).join('; ').slice(0, 240)}`);
+      }
+      return json.data;
+    }
+    if (attempt < retries && (res.status >= 500 || res.status === 429)) {
+      await new Promise((r) => setTimeout(r, 800 * (attempt + 1)));
+      continue;
+    }
+    throw new Error(`HTTP ${res.status} for GraphQL: ${(await res.text()).slice(0, 200)}`);
   }
 }
 
@@ -189,12 +218,357 @@ const LANG_COLORS = {
   HTML: '#f97316',
   Blade: '#fb7185',
   Python: '#38bdf8',
-  Rust: '#dea584',
+  Rust: '#e58f55',
   Go: '#00add8',
   Astro: '#ff5a03',
+  Lean: '#c084fc',
+  TLA: '#2dd4bf',
+  'Wolfram Language': '#ef4444',
+  'C#': '#68b86a',
+  'C++': '#f472b6',
+  C: '#94a3b8',
+  Java: '#f59e0b',
+  Swift: '#fa7343',
+  MDX: '#fcb32c',
+  HCL: '#844fba',
   Dockerfile: '#64748b',
   Other: '#64748b',
 };
+
+const LANG_DISPLAY_NAMES = {
+  TLA: 'TLA+',
+  'Wolfram Language': 'Wolfram',
+};
+
+function displayLangName(name) {
+  return LANG_DISPLAY_NAMES[name] || name;
+}
+
+const ANON_ALLOWLIST_WORDS = new Set([
+  'github', 'public', 'private', 'stats', 'activity', 'actions', 'cloudflare', 'workers',
+  'stripe', 'webhooks', 'crucible', 'tutorial', 'quest', 'archive', 'turbo', 'osrg',
+  'typescript', 'javascript', 'python', 'rust', 'html', 'shell', 'lean', 'wolfram',
+  'astro', 'blade', 'dockerfile', 'markdown', 'other', 'react', 'node', 'code',
+]);
+
+function parseNextLink(linkHeader) {
+  if (!linkHeader) return null;
+  const m = linkHeader.match(/<([^>]+)>;\s*rel="next"/);
+  return m ? m[1] : null;
+}
+
+function escapeRegExp(str) {
+  return str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
+function assertAnonymized(outputs, forbidden) {
+  const combined = outputs.join('\n');
+  const lower = combined.toLowerCase();
+  for (const fullName of forbidden.fullNames) {
+    if (fullName && lower.includes(fullName.toLowerCase())) {
+      throw new Error('Anonymization check failed: a private/org repository identifier leaked into output.');
+    }
+  }
+  for (const orgLogin of forbidden.orgLogins) {
+    if (!orgLogin) continue;
+    const orgLower = orgLogin.toLowerCase();
+    if (lower.includes(`github.com/${orgLower}/`)) {
+      throw new Error('Anonymization check failed: an org URL leaked into output.');
+    }
+    if (orgLower.length >= 4 && !ANON_ALLOWLIST_WORDS.has(orgLower)) {
+      const re = new RegExp(`\\b${escapeRegExp(orgLogin)}\\b`, 'i');
+      if (re.test(combined)) {
+        throw new Error('Anonymization check failed: an org identifier leaked into output.');
+      }
+    }
+  }
+}
+
+async function fetchRepoCommitCounts(fullName, token) {
+  let url = `https://api.github.com/repos/${fullName}/contributors?per_page=100`;
+  let myCommits = 0;
+  let totalCommits = 0;
+  const meLower = USERNAME.toLowerCase();
+
+  for (let page = 0; page < 5 && url; page++) {
+    try {
+      const { data, headers } = await fetchJsonWithHeaders(url, 2, token);
+      if (!Array.isArray(data)) break;
+      for (const entry of data) {
+        if (!entry || typeof entry !== 'object') continue;
+        const cnt = entry.contributions || 0;
+        totalCommits += cnt;
+        if ((entry.login || '').toLowerCase() === meLower) {
+          myCommits += cnt;
+        }
+      }
+      url = data.length === 100 ? parseNextLink(headers.get('link')) : null;
+    } catch {
+      break;
+    }
+  }
+
+  return { myCommits, totalCommits };
+}
+
+function buildRankedLanguages(langWeights, maxNamed = 7) {
+  const total = [...langWeights.values()].reduce((s, v) => s + v, 0) || 1;
+  const sorted = [...langWeights.entries()]
+    .filter(([, v]) => v > 0)
+    .sort((a, b) => b[1] - a[1]);
+
+  const significant = sorted.filter(([, v]) => v / total >= 0.004);
+  const top = significant.slice(0, maxNamed).map(([rawName, weight]) => ({
+    name: displayLangName(rawName),
+    pct: (weight / total) * 100,
+    color: LANG_COLORS[rawName] || '#64748b',
+  }));
+  const used = significant.slice(0, maxNamed).reduce((s, [, w]) => s + w, 0);
+  const remainder = total - used;
+  if (remainder > 0 && (remainder / total) * 100 >= 0.3) {
+    const otherBreakdown = sorted
+      .slice(top.length)
+      .filter(([, v]) => v / total >= 0.001)
+      .slice(0, 6)
+      .map(([rawName, v]) => ({
+        name: displayLangName(rawName),
+        pct: (v / total) * 100,
+      }));
+    top.push({
+      name: 'Other',
+      pct: (remainder / total) * 100,
+      color: LANG_COLORS.Other,
+      ...(otherBreakdown.length ? { breakdown: otherBreakdown } : {}),
+    });
+  }
+  return top;
+}
+
+async function fetchPaginatedRepoConnection(fieldName, args, token) {
+  const nodes = [];
+  let cursor = null;
+  for (let page = 0; page < 10; page++) {
+    const afterClause = cursor ? `, after: ${JSON.stringify(cursor)}` : '';
+    const data = await fetchGraphql(
+      `query {
+        viewer {
+          ${fieldName}(first: 100${args}${afterClause}) {
+            pageInfo { hasNextPage endCursor }
+            nodes {
+              nameWithOwner
+              isPrivate
+              isFork
+              owner { __typename login }
+              languages(first: 20, orderBy: { field: SIZE, direction: DESC }) {
+                edges { size node { name } }
+              }
+            }
+          }
+        }
+      }`,
+      token
+    );
+    const conn = data?.viewer?.[fieldName];
+    if (!conn) break;
+    for (const node of conn.nodes || []) {
+      if (node) nodes.push(node);
+    }
+    if (!conn.pageInfo?.hasNextPage || !conn.pageInfo?.endCursor) break;
+    cursor = conn.pageInfo.endCursor;
+  }
+  return nodes;
+}
+
+async function collectPrivateMetrics(createdYear, currentYear, token) {
+  const yearFields = [];
+  for (let yr = createdYear; yr <= currentYear; yr++) {
+    yearFields.push(`y${yr}: contributionsCollection(from: "${yr}-01-01T00:00:00Z", to: "${yr}-12-31T23:59:59Z") {
+      restrictedContributionsCount
+      totalCommitContributions
+      totalIssueContributions
+      totalPullRequestContributions
+      totalPullRequestReviewContributions
+      totalRepositoryContributions
+      contributionCalendar { totalContributions }
+    }`);
+  }
+  const contribData = await fetchGraphql(
+    `query {
+      viewer {
+        rolling: contributionsCollection {
+          restrictedContributionsCount
+          totalCommitContributions
+          totalIssueContributions
+          totalPullRequestContributions
+          totalPullRequestReviewContributions
+          totalRepositoryContributions
+          contributionCalendar { totalContributions }
+        }
+        ${yearFields.join('\n')}
+      }
+    }`,
+    token
+  );
+  const viewer = contribData.viewer;
+
+  const splitOf = (c) => {
+    const priv = c.restrictedContributionsCount || 0;
+    const pub =
+      (c.totalCommitContributions || 0) +
+      (c.totalIssueContributions || 0) +
+      (c.totalPullRequestContributions || 0) +
+      (c.totalPullRequestReviewContributions || 0) +
+      (c.totalRepositoryContributions || 0);
+    const denom = pub + priv;
+    return {
+      public: pub,
+      private: priv,
+      privatePct: denom > 0 ? (priv / denom) * 100 : 0,
+    };
+  };
+
+  const rollingSplit = splitOf(viewer.rolling);
+  const yearlySplits = {};
+  let allTimePub = 0;
+  let allTimePriv = 0;
+  for (let yr = createdYear; yr <= currentYear; yr++) {
+    const s = splitOf(viewer[`y${yr}`]);
+    yearlySplits[String(yr)] = { privatePct: Number(s.privatePct.toFixed(2)) };
+    allTimePub += s.public;
+    allTimePriv += s.private;
+  }
+  const allTimeDenom = allTimePub + allTimePriv;
+  const allTimePrivatePct = allTimeDenom > 0 ? (allTimePriv / allTimeDenom) * 100 : 0;
+
+  // Gather candidate non-fork repos: contributed-to (past year) + owned (all) + older collab/org repos
+  const [contributedNodes, ownedNodes] = await Promise.all([
+    fetchPaginatedRepoConnection(
+      'repositoriesContributedTo',
+      ', includeUserRepositories: true, contributionTypes: [COMMIT, PULL_REQUEST, PULL_REQUEST_REVIEW, ISSUE, REPOSITORY]',
+      token
+    ),
+    fetchPaginatedRepoConnection('repositories', ', ownerAffiliations: [OWNER]', token),
+  ]);
+
+  const forbidden = {
+    fullNames: new Set(),
+    orgLogins: new Set(),
+  };
+  const publicFeaturedOrgs = new Set(
+    FEATURED_REPOS.map((r) => r.fullName.split('/')[0].toLowerCase())
+  );
+
+  const reposByKey = new Map();
+  const trackNode = (node) => {
+    if (!node) return;
+    if (node.isPrivate) {
+      forbidden.fullNames.add(node.nameWithOwner);
+    }
+    if (
+      node.owner?.__typename === 'Organization' &&
+      node.owner?.login &&
+      !publicFeaturedOrgs.has(node.owner.login.toLowerCase())
+    ) {
+      forbidden.orgLogins.add(node.owner.login);
+    }
+    if (node.isFork) return;
+    const langs = {};
+    for (const edge of node.languages?.edges || []) {
+      langs[edge.node.name] = edge.size;
+    }
+    reposByKey.set(node.nameWithOwner.toLowerCase(), {
+      fullName: node.nameWithOwner,
+      isPrivate: Boolean(node.isPrivate),
+      langs,
+      needsLangFetch: false,
+    });
+  };
+  for (const n of contributedNodes) trackNode(n);
+  for (const n of ownedNodes) trackNode(n);
+
+  // Also include older (< currentYear) collab/org repos missed by rolling repositoriesContributedTo
+  const cutoffIso = `${currentYear}-01-01`;
+  let nextUrl =
+    'https://api.github.com/user/repos?per_page=100&affiliation=collaborator,organization_member';
+  for (let page = 0; page < 15 && nextUrl; page++) {
+    const { data, headers } = await fetchJsonWithHeaders(nextUrl, 2, token);
+    if (!Array.isArray(data)) break;
+    for (const r of data) {
+      if (r.private) forbidden.fullNames.add(r.full_name);
+      if (
+        r.owner?.type === 'Organization' &&
+        r.owner?.login &&
+        !publicFeaturedOrgs.has(r.owner.login.toLowerCase())
+      ) {
+        forbidden.orgLogins.add(r.owner.login);
+      }
+      if (r.fork) continue;
+      const key = r.full_name.toLowerCase();
+      if (reposByKey.has(key)) continue;
+      if ((r.pushed_at || '') < cutoffIso) {
+        reposByKey.set(key, {
+          fullName: r.full_name,
+          isPrivate: Boolean(r.private),
+          langs: null,
+          needsLangFetch: true,
+        });
+      }
+    }
+    nextUrl = data.length === 100 ? parseNextLink(headers.get('link')) : null;
+  }
+
+  // Fetch commit counts & any missing language maps in bounded batches
+  const entries = [...reposByKey.values()];
+  const weightedLangBytes = new Map();
+  let publicReposContributed = 0;
+  let privateReposContributed = 0;
+  let trackedCommits = 0;
+
+  for (let i = 0; i < entries.length; i += 8) {
+    const chunk = entries.slice(i, i + 8);
+    const results = await Promise.all(
+      chunk.map(async (repo) => {
+        const counts = await fetchRepoCommitCounts(repo.fullName, token);
+        if (counts.myCommits <= 0) return null;
+        let langs = repo.langs;
+        if (repo.needsLangFetch || !langs) {
+          try {
+            langs = (await fetchJson(`https://api.github.com/repos/${repo.fullName}/languages`, 2, token)) || {};
+          } catch {
+            langs = {};
+          }
+        }
+        const totalBytes = Object.values(langs).reduce((s, v) => s + v, 0);
+        return { isPrivate: repo.isPrivate, ...counts, langs, totalBytes };
+      })
+    );
+    for (const r of results) {
+      if (!r || r.totalBytes <= 0 || r.totalCommits <= 0) continue;
+      if (r.isPrivate) privateReposContributed += 1;
+      else publicReposContributed += 1;
+      trackedCommits += r.myCommits;
+      const share = r.myCommits / r.totalCommits;
+      for (const [lang, bytes] of Object.entries(r.langs)) {
+        weightedLangBytes.set(lang, (weightedLangBytes.get(lang) || 0) + share * bytes);
+      }
+    }
+  }
+
+  return {
+    privateMetrics: {
+      syncedAt: new Date().toISOString().slice(0, 10),
+      rollingPrivatePct: Number(rollingSplit.privatePct.toFixed(1)),
+      allTimePrivatePct: Number(allTimePrivatePct.toFixed(1)),
+      publicReposContributed,
+      privateReposContributed,
+      trackedCommits,
+      weighting: 'commit-share-bytes',
+      yearlySplits,
+      languages: buildRankedLanguages(weightedLangBytes, 7),
+    },
+    forbidden,
+  };
+}
 
 const FEATURED_REPOS = [
   {
@@ -229,7 +603,7 @@ const FEATURED_REPOS = [
 
 const MONTH_SHORT = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
-async function collectAllData() {
+async function collectAllData(existingStats = null) {
   const user = await fetchJson(`https://api.github.com/users/${USERNAME}`);
   const createdYear = new Date(user.created_at).getUTCFullYear();
   const createdMonth = MONTH_SHORT[new Date(user.created_at).getUTCMonth()];
@@ -247,7 +621,7 @@ async function collectAllData() {
   const totalStars = ownPublic.reduce((s, r) => s + (r.stargazers_count || 0), 0);
   const totalForks = ownPublic.reduce((s, r) => s + (r.forks_count || 0), 0);
 
-  // Byte-weighted language breakdown (concurrent batches of 8)
+  // Public-only byte-weighted language breakdown (fallback when no private snapshot exists)
   const langBytes = new Map();
   let langFallbackUsed = false;
   for (let i = 0; i < ownPublic.length; i += 8) {
@@ -263,32 +637,12 @@ async function collectAllData() {
       })
     );
     for (const map of results) {
-      for (const [lang, bytes] of Object.entries(map)) {
+      for (const [lang, bytes] of Object.entries(map || {})) {
         langBytes.set(lang, (langBytes.get(lang) || 0) + bytes);
       }
     }
   }
-  const totalBytes = [...langBytes.values()].reduce((s, v) => s + v, 0) || 1;
-  const sortedLangs = [...langBytes.entries()]
-    .sort((a, b) => b[1] - a[1])
-    .filter(([, b]) => b / totalBytes >= 0.005);
-
-  const topLangs = sortedLangs.slice(0, 5).map(([name, bytes]) => ({
-    name,
-    bytes,
-    pct: (bytes / totalBytes) * 100,
-    color: LANG_COLORS[name] || '#64748b',
-  }));
-  const usedBytes = topLangs.reduce((s, l) => s + l.bytes, 0);
-  const remainder = totalBytes - usedBytes;
-  if (remainder > 0 && (remainder / totalBytes) * 100 >= 0.4) {
-    topLangs.push({
-      name: 'Other',
-      bytes: remainder,
-      pct: (remainder / totalBytes) * 100,
-      color: LANG_COLORS.Other,
-    });
-  }
+  const publicTopLangs = buildRankedLanguages(langBytes, 5);
 
   // Rolling last-year contribution calendar (exact daily counts)
   const rollingHtml = await fetchText(`https://github.com/users/${USERNAME}/contributions`);
@@ -312,8 +666,35 @@ async function collectAllData() {
   const allTimeContributions = yearly.reduce((s, y) => s + y.total, 0);
   const streaks = computeStreaks(allDaysForStreak, todayIso);
 
-  // Also check streak across all previous years for accurate longest streak in window
-  // (using rolling + prevYear covers the full past 24 months cleanly without hammering GitHub)
+  // Anonymized private + org metrics (live when PROFILE_STATS_TOKEN is set, otherwise preserved)
+  let privateMetrics = null;
+  let privateMetricsLive = false;
+  let forbidden = { fullNames: new Set(), orgLogins: new Set() };
+  if (PRIVATE_TOKEN) {
+    const collected = await collectPrivateMetrics(createdYear, currentYear, PRIVATE_TOKEN);
+    privateMetrics = collected.privateMetrics;
+    forbidden = collected.forbidden;
+    privateMetricsLive = true;
+  } else if (existingStats?.privateMetrics?.languages?.length) {
+    privateMetrics = existingStats.privateMetrics;
+    privateMetricsLive = false;
+  }
+
+  // Merge proportional public/private split into each yearly bar when available
+  const yearlyWithSplits = yearly.map((y) => {
+    const split = privateMetrics?.yearlySplits?.[String(y.year)];
+    if (!split || typeof split.privatePct !== 'number') return y;
+    const privFrac = Math.min(1, Math.max(0, split.privatePct / 100));
+    const privateCount = Math.round(y.total * privFrac);
+    const publicCount = Math.max(0, y.total - privateCount);
+    return {
+      ...y,
+      publicCount,
+      privateCount,
+      privatePct: Number((privFrac * 100).toFixed(1)),
+    };
+  });
+
   const activeDaysLastYear = rolling.days.filter((d) => d.date <= todayIso && d.count > 0).length;
   const maxDailyLastYear = rolling.days.reduce((m, d) => Math.max(m, d.count), 0);
 
@@ -356,29 +737,36 @@ async function collectAllData() {
     });
   }
 
+  const useAllLangs = Boolean(privateMetrics?.languages?.length);
   return {
-    username: USERNAME,
-    createdYear,
-    createdMonth,
-    followers: user.followers || 0,
-    following: user.following || 0,
-    publicRepos: ownPublic.length,
-    totalPublicReposIncludingForks: user.public_repos || ownPublic.length,
-    totalStars,
-    totalForks,
-    lastYearContributions: rolling.total,
-    allTimeContributions,
-    currentStreak: streaks.current,
-    longestStreak: streaks.longest,
-    activeDaysLastYear,
-    maxDailyLastYear,
-    monthly: monthBuckets,
-    yearly,
-    languages: topLangs,
-    langFallbackUsed,
-    featuredRepos,
-    calendarDays: rolling.days.slice(-371), // up to 53 weeks
-    asOfDate: todayIso,
+    data: {
+      username: USERNAME,
+      createdYear,
+      createdMonth,
+      followers: user.followers || 0,
+      following: user.following || 0,
+      publicRepos: ownPublic.length,
+      totalPublicReposIncludingForks: user.public_repos || ownPublic.length,
+      totalStars,
+      totalForks,
+      lastYearContributions: rolling.total,
+      allTimeContributions,
+      currentStreak: streaks.current,
+      longestStreak: streaks.longest,
+      activeDaysLastYear,
+      maxDailyLastYear,
+      monthly: monthBuckets,
+      yearly: yearlyWithSplits,
+      languageScope: useAllLangs ? 'all' : 'public',
+      languages: useAllLangs ? privateMetrics.languages : publicTopLangs,
+      langFallbackUsed,
+      privateMetrics,
+      privateMetricsLive,
+      featuredRepos,
+      calendarDays: rolling.days.slice(-371), // up to 53 weeks
+      asOfDate: todayIso,
+    },
+    forbidden,
   };
 }
 
@@ -434,8 +822,10 @@ function renderStatsCard(data, mode) {
         topoOpacity: '0.065',
       };
 
+  const pm = data.privateMetrics;
+  const hasPrivate = Boolean(pm);
   const W = 920;
-  const H = 350;
+  const H = 368;
   const mono = `ui-monospace, 'SF Mono', Menlo, Consolas, monospace`;
   const sans = `-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', 'Helvetica Neue', sans-serif`;
 
@@ -487,14 +877,16 @@ function renderStatsCard(data, mode) {
     {
       label: 'LAST 12 MONTHS',
       value: fmtNum(data.lastYearContributions),
-      sub: 'rolling contributions',
+      sub: hasPrivate ? `rolling · ${pm.rollingPrivatePct.toFixed(1)}% private` : 'rolling contributions',
       x: 30,
       y: 74,
     },
     {
       label: 'ALL-TIME TOTAL',
       value: fmtNum(data.allTimeContributions),
-      sub: `since ${data.createdMonth} ${data.createdYear}`,
+      sub: hasPrivate
+        ? `since ${data.createdMonth} ${data.createdYear} · ${Math.round(pm.allTimePrivatePct)}% priv`
+        : `since ${data.createdMonth} ${data.createdYear}`,
       x: 214,
       y: 74,
     },
@@ -508,7 +900,9 @@ function renderStatsCard(data, mode) {
     {
       label: 'FOLLOWERS',
       value: fmtNum(data.followers),
-      sub: `${fmtNum(data.totalStars)} ★ · ${data.publicRepos} repos`,
+      sub: hasPrivate
+        ? `${fmtNum(data.totalStars)} ★ · ${pm.publicReposContributed} pub · ${pm.privateReposContributed} priv`
+        : `${fmtNum(data.totalStars)} ★ · ${data.publicRepos} repos`,
       x: 214,
       y: 158,
     },
@@ -523,13 +917,13 @@ function renderStatsCard(data, mode) {
     )
     .join('\n');
 
-  // Yearly 2017-present bar strip
+  // Yearly 2017-present stacked public/private bar strip
   const yearly = data.yearly || [];
   const yMax = Math.max(...yearly.map((y) => y.total), 1);
   const stripX = 30;
   const stripW = W - 60;
-  const stripTop = 266;
-  const stripH = 34;
+  const stripTop = 272;
+  const stripH = 44;
   const barGap = 8;
   const barCount = Math.max(yearly.length, 1);
   const barW = (stripW - barGap * (barCount - 1)) / barCount;
@@ -542,19 +936,55 @@ function renderStatsCard(data, mode) {
     yoyLabel = `${prevY.year} → ${lastY.year}: ${pct >= 0 ? '+' : ''}${fmtNum(pct)}% YoY`;
   }
 
+  const hasSplits = yearly.some((y) => typeof y.privateCount === 'number');
+  const yearlyClipDefs = [];
   const yearlyBars = yearly
     .map((y, i) => {
       const bx = stripX + i * (barW + barGap);
-      const bh = Math.max(3, (y.total / yMax) * stripH);
+      const bh = Math.max(4, (y.total / yMax) * stripH);
       const by = stripTop + stripH - bh;
       const isLatest = i === yearly.length - 1;
-      const fill = isLatest ? `url(#yearLatest-${mode})` : t.cyan;
-      const op = isLatest ? '1' : '0.52';
-      return `<rect x="${bx.toFixed(1)}" y="${by.toFixed(1)}" width="${barW.toFixed(1)}" height="${bh.toFixed(1)}" rx="3" fill="${fill}" fill-opacity="${op}"><title>${y.year}: ${fmtNum(y.total)} contributions</title></rect>
-      <text x="${(bx + barW / 2).toFixed(1)}" y="${stripTop + stripH + 12}" text-anchor="middle" font-family="${mono}" font-size="8.6" fill="${isLatest ? t.text : t.subtle}">${y.year}</text>
+      const op = isLatest ? '1' : '0.78';
+      let barShape = '';
+      let tooltip = `${y.year}: ${fmtNum(y.total)} contributions`;
+
+      if (hasSplits && typeof y.privateCount === 'number') {
+        const pubFrac = y.total > 0 ? (y.publicCount || 0) / y.total : 1;
+        const pubH = y.publicCount > 0 ? Math.max(1.5, bh * pubFrac) : 0;
+        const privH = Math.max(0, bh - pubH);
+        const clipId = `yrClip-${mode}-${y.year}`;
+        yearlyClipDefs.push(
+          `<clipPath id="${clipId}"><rect x="${bx.toFixed(1)}" y="${by.toFixed(1)}" width="${barW.toFixed(1)}" height="${bh.toFixed(1)}" rx="3"/></clipPath>`
+        );
+        tooltip = `${y.year}: ${fmtNum(y.total)} (${fmtNum(y.publicCount)} public · ${fmtNum(y.privateCount)} private)`;
+        barShape = `<g clip-path="url(#${clipId})">
+          ${privH > 0 ? `<rect x="${bx.toFixed(1)}" y="${by.toFixed(1)}" width="${barW.toFixed(1)}" height="${privH.toFixed(1)}" fill="${t.magenta}" fill-opacity="${isLatest ? '0.92' : '0.68'}"/>` : ''}
+          ${pubH > 0 ? `<rect x="${bx.toFixed(1)}" y="${(by + privH).toFixed(1)}" width="${barW.toFixed(1)}" height="${pubH.toFixed(1)}" fill="${t.cyan}" fill-opacity="${isLatest ? '0.95' : '0.62'}"/>` : ''}
+          <title>${escapeXml(tooltip)}</title>
+        </g>`;
+      } else {
+        const fill = isLatest ? `url(#yearLatest-${mode})` : t.cyan;
+        barShape = `<rect x="${bx.toFixed(1)}" y="${by.toFixed(1)}" width="${barW.toFixed(1)}" height="${bh.toFixed(1)}" rx="3" fill="${fill}" fill-opacity="${op}"><title>${escapeXml(tooltip)}</title></rect>`;
+      }
+
+      return `${barShape}
+      <text x="${(bx + barW / 2).toFixed(1)}" y="${stripTop + stripH + 13}" text-anchor="middle" font-family="${mono}" font-size="8.6" fill="${isLatest ? t.text : t.subtle}">${y.year}</text>
       <text x="${(bx + barW / 2).toFixed(1)}" y="${(by - 4).toFixed(1)}" text-anchor="middle" font-family="${mono}" font-size="8" fill="${isLatest ? t.peak : t.subtle}">${escapeXml(fmtCompact(y.total))}</text>`;
     })
     .join('\n');
+
+  const headerScope = hasPrivate ? 'public + private (anonymized)' : 'public profile data';
+  const footerLeft = hasPrivate
+    ? data.privateMetricsLive
+      ? 'Auto-synced via GitHub Actions · anonymized private metrics'
+      : `Auto-synced via GitHub Actions · private snapshot ${pm.syncedAt}`
+    : 'Auto-synced via GitHub Actions';
+  const splitLegend = hasSplits
+    ? `<rect x="256" y="244" width="7" height="7" rx="1.8" fill="${t.cyan}" fill-opacity="0.85"/>
+       <text x="267" y="251" font-family="${mono}" font-size="8.6" fill="${t.subtle}">Public</text>
+       <rect x="314" y="244" width="7" height="7" rx="1.8" fill="${t.magenta}" fill-opacity="0.85"/>
+       <text x="325" y="251" font-family="${mono}" font-size="8.6" fill="${t.subtle}">Private (anon)</text>`
+    : '';
 
   // Subtle mountain ridge silhouette watermark behind bottom-left
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="Live GitHub telemetry for ${escapeXml(data.username)}">
@@ -588,6 +1018,7 @@ function renderStatsCard(data, mode) {
       <stop offset="0%" stop-color="${t.glow}" stop-opacity="${t.glowOpacity}"/>
       <stop offset="100%" stop-color="${t.glow}" stop-opacity="0"/>
     </radialGradient>
+    ${yearlyClipDefs.join('\n    ')}
   </defs>
 
   <g clip-path="url(#cardClip-${mode})">
@@ -600,7 +1031,7 @@ function renderStatsCard(data, mode) {
     <circle cx="34" cy="34" r="3.6" fill="${t.cyan}"/>
     <circle cx="34" cy="34" r="7" fill="${t.cyan}" fill-opacity="0.18"/>
     <text x="48" y="38" font-family="${mono}" font-size="11.5" font-weight="600" letter-spacing="0.12em" fill="${t.title}">LIVE GITHUB TELEMETRY</text>
-    <text x="${W - 30}" y="38" text-anchor="end" font-family="${mono}" font-size="10.5" fill="${t.subtle}">@${escapeXml(data.username)} · public profile data</text>
+    <text x="${W - 30}" y="38" text-anchor="end" font-family="${mono}" font-size="10.5" fill="${t.subtle}">@${escapeXml(data.username)} · ${escapeXml(headerScope)}</text>
     <line x1="30" y1="54" x2="${W - 30}" y2="54" stroke="${t.divider}" stroke-width="1"/>
 
     <!-- KPI 2x2 Grid -->
@@ -626,13 +1057,14 @@ function renderStatsCard(data, mode) {
     <!-- Yearly Growth Strip -->
     <line x1="30" y1="234" x2="${W - 30}" y2="234" stroke="${t.divider}" stroke-width="1"/>
     <text x="30" y="251" font-family="${mono}" font-size="9.5" font-weight="600" letter-spacing="0.09em" fill="${t.muted}">YEARLY TRAJECTORY (${yearly[0]?.year || data.createdYear}–${yearly[yearly.length - 1]?.year || ''})</text>
+    ${splitLegend}
     ${yoyLabel ? `<text x="${W - 30}" y="251" text-anchor="end" font-family="${mono}" font-size="9.5" font-weight="600" fill="${t.peak}">${escapeXml(yoyLabel)}</text>` : ''}
     ${yearlyBars}
 
     <!-- Footer -->
-    <line x1="30" y1="322" x2="${W - 30}" y2="322" stroke="${t.divider}" stroke-width="1"/>
-    <text x="30" y="338" font-family="${mono}" font-size="9" fill="${t.subtle}">Auto-synced via GitHub Actions</text>
-    <text x="${W - 30}" y="338" text-anchor="end" font-family="${mono}" font-size="9" fill="${t.subtle}">Updated ${escapeXml(data.asOfDate)} UTC</text>
+    <line x1="30" y1="340" x2="${W - 30}" y2="340" stroke="${t.divider}" stroke-width="1"/>
+    <text x="30" y="356" font-family="${mono}" font-size="9" fill="${t.subtle}">${escapeXml(footerLeft)}</text>
+    <text x="${W - 30}" y="356" text-anchor="end" font-family="${mono}" font-size="9" fill="${t.subtle}">Updated ${escapeXml(data.asOfDate)} UTC</text>
   </g>
   <rect x="0.5" y="0.5" width="${W - 1}" height="${H - 1}" rx="16" fill="none" stroke="${t.border}" stroke-width="1"/>
 </svg>
@@ -677,15 +1109,17 @@ function renderActivityCard(data, mode) {
         topoOpacity: '0.045',
       };
 
+  const pm = data.privateMetrics;
+  const isAllScope = data.languageScope === 'all' && Boolean(pm);
   const W = 920;
-  const H = 196;
+  const H = 216;
   const mono = `ui-monospace, 'SF Mono', Menlo, Consolas, monospace`;
   const sans = `-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', 'Helvetica Neue', sans-serif`;
 
-  // Languages segmented bar (left: x=30..304, w=274)
+  // Languages segmented bar (left: x=30..314, w=284)
   const barX = 30;
-  const barY = 58;
-  const barW = 274;
+  const barY = 56;
+  const barW = 284;
   const barH = 11;
   let curX = barX;
   const totalPct = data.languages.reduce((s, l) => s + l.pct, 0) || 100;
@@ -694,7 +1128,10 @@ function renderActivityCard(data, mode) {
       const segW = idx === data.languages.length - 1 ? barX + barW - curX : (l.pct / totalPct) * barW;
       const x = curX;
       curX += segW;
-      return `<rect x="${x.toFixed(1)}" y="${barY}" width="${Math.max(segW, 1).toFixed(1)}" height="${barH}" fill="${l.color}" stroke="${t.gapStroke}" stroke-width="1.2"/>`;
+      const tip = l.breakdown?.length
+        ? `${l.name} (${l.pct.toFixed(1)}%): ${l.breakdown.map((b) => `${b.name} ${b.pct.toFixed(1)}%`).join(', ')}`
+        : `${l.name}: ${l.pct.toFixed(1)}%`;
+      return `<rect x="${x.toFixed(1)}" y="${barY}" width="${Math.max(segW, 1).toFixed(1)}" height="${barH}" fill="${l.color}" stroke="${t.gapStroke}" stroke-width="1.2"><title>${escapeXml(tip)}</title></rect>`;
     })
     .join('\n');
 
@@ -702,15 +1139,19 @@ function renderActivityCard(data, mode) {
     .map((l, i) => {
       const col = i % 2;
       const row = Math.floor(i / 2);
-      const lx = barX + col * 144;
-      const ly = 96 + row * 25;
-      return `<circle cx="${lx + 4.5}" cy="${ly - 3.5}" r="4.2" fill="${l.color}"/>
-      <text x="${lx + 14}" y="${ly}" font-family="${sans}" font-size="11.2" font-weight="600" fill="${t.text}">${escapeXml(l.name)}</text>
-      <text x="${lx + 129}" y="${ly}" text-anchor="end" font-family="${mono}" font-size="10" fill="${t.subtle}">${l.pct.toFixed(1)}%</text>`;
+      const lx = barX + col * 149;
+      const ly = 92 + row * 24;
+      const tip = l.breakdown?.length
+        ? `Includes ${l.breakdown.map((b) => `${b.name} ${b.pct.toFixed(1)}%`).join(', ')}`
+        : `${l.name}: ${l.pct.toFixed(1)}%`;
+      return `<g><title>${escapeXml(tip)}</title>
+      <circle cx="${lx + 4.5}" cy="${ly - 3.5}" r="4.2" fill="${l.color}"/>
+      <text x="${lx + 14}" y="${ly}" font-family="${sans}" font-size="11" font-weight="600" fill="${t.text}">${escapeXml(l.name)}</text>
+      <text x="${lx + 135}" y="${ly}" text-anchor="end" font-family="${mono}" font-size="9.8" fill="${t.subtle}">${l.pct.toFixed(1)}%</text></g>`;
     })
     .join('\n');
 
-  // 52-week contribution heatmap (right: x=346..890)
+  // 52-week contribution heatmap (right: x=374..889)
   // Align days into Sunday-first columns
   const days = data.calendarDays;
   const weeks = [];
@@ -726,11 +1167,11 @@ function renderActivityCard(data, mode) {
   if (currentWeek.some(Boolean)) weeks.push(currentWeek);
   const displayWeeks = weeks.slice(-52);
 
-  const cell = 8.0;
+  const cell = 7.9;
   const gap = 2.0;
   const pitch = cell + gap;
-  const hx = 368;
-  const hy = 68;
+  const hx = 374;
+  const hy = 76;
 
   let lastMonth = -1;
   const monthTicks = [];
@@ -782,11 +1223,22 @@ function renderActivityCard(data, mode) {
   const legendSwatches = t.levels
     .map(
       (col, i) =>
-        `<rect x="${806 + i * 11}" y="159.5" width="8.5" height="8.5" rx="2" fill="${col}"/>`
+        `<rect x="${806 + i * 11}" y="182.5" width="8.5" height="8.5" rx="2" fill="${col}"/>`
     )
     .join('\n');
 
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="Public languages and 52-week contribution heatmap for ${escapeXml(data.username)}">
+  const langHeading = isAllScope ? 'ALL LANGUAGES' : 'TOP PUBLIC LANGUAGES';
+  const langSubCount = isAllScope
+    ? `${pm.publicReposContributed + pm.privateReposContributed} repos · incl. priv`
+    : `${data.publicRepos} own repos`;
+  const langCaption = isAllScope
+    ? `share-weighted · ${fmtNum(pm.trackedCommits)} commits · anon`
+    : 'byte-weighted · non-fork public repos';
+  const actAria = isAllScope
+    ? `All languages (public and anonymized private) and 52-week contribution heatmap for ${data.username}`
+    : `Public languages and 52-week contribution heatmap for ${data.username}`;
+
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="${escapeXml(actAria)}">
   <defs>
     <clipPath id="actClip-${mode}">
       <rect x="0.5" y="0.5" width="${W - 1}" height="${H - 1}" rx="16"/>
@@ -805,20 +1257,20 @@ function renderActivityCard(data, mode) {
     ${topoContoursSvg(t.topoStroke, t.topoOpacity, 520, -40, 1.0)}
 
     <!-- Languages Panel -->
-    <text x="${barX}" y="38" font-family="${mono}" font-size="10.5" font-weight="600" letter-spacing="0.10em" fill="${t.muted}">TOP PUBLIC LANGUAGES</text>
-    <text x="${barX + barW}" y="38" text-anchor="end" font-family="${mono}" font-size="9.5" fill="${t.subtle}">${data.publicRepos} own repos</text>
+    <text x="${barX}" y="38" font-family="${mono}" font-size="10.5" font-weight="600" letter-spacing="0.10em" fill="${t.muted}">${escapeXml(langHeading)}</text>
+    <text x="${barX + barW}" y="38" text-anchor="end" font-family="${mono}" font-size="9.2" fill="${t.subtle}">${escapeXml(langSubCount)}</text>
     <rect x="${barX}" y="${barY}" width="${barW}" height="${barH}" rx="5.5" fill="${t.track}"/>
     <g clip-path="url(#barClip-${mode})">
       ${segments}
     </g>
     ${legend}
-    <text x="${barX}" y="167" font-family="${mono}" font-size="9.2" fill="${t.subtle}">byte-weighted · non-fork public repos</text>
+    <text x="${barX}" y="190" font-family="${mono}" font-size="9.0" fill="${t.subtle}">${escapeXml(langCaption)}</text>
 
     <!-- Divider -->
-    <line x1="330" y1="26" x2="330" y2="${H - 24}" stroke="${t.divider}" stroke-width="1"/>
+    <line x1="338" y1="26" x2="338" y2="${H - 24}" stroke="${t.divider}" stroke-width="1"/>
 
     <!-- Heatmap Panel -->
-    <text x="356" y="38" font-family="${mono}" font-size="10.5" font-weight="600" letter-spacing="0.10em" fill="${t.muted}">52-WEEK CONTRIBUTION CADENCE</text>
+    <text x="362" y="38" font-family="${mono}" font-size="10.5" font-weight="600" letter-spacing="0.10em" fill="${t.muted}">52-WEEK CONTRIBUTION CADENCE</text>
     <rect x="${W - 144}" y="24" width="114" height="20" rx="10" fill="${t.pillBg}" stroke="${t.pillBorder}" stroke-width="1"/>
     <text x="${W - 87}" y="37.5" text-anchor="middle" font-family="${mono}" font-size="9.5" font-weight="600" fill="${t.pillText}">${data.activeDaysLastYear} / 365 ACTIVE</text>
 
@@ -826,10 +1278,10 @@ function renderActivityCard(data, mode) {
     ${dayLabels}
     ${cellsSvg.join('\n')}
 
-    <text x="356" y="167" font-family="${mono}" font-size="9.2" fill="${t.subtle}">peak day: ${escapeXml(fmtNum(data.maxDailyLastYear))} contributions</text>
-    <text x="799" y="167" text-anchor="end" font-family="${mono}" font-size="9" fill="${t.subtle}">Less</text>
+    <text x="362" y="190" font-family="${mono}" font-size="9.2" fill="${t.subtle}">peak day: ${escapeXml(fmtNum(data.maxDailyLastYear))} contributions</text>
+    <text x="799" y="190" text-anchor="end" font-family="${mono}" font-size="9" fill="${t.subtle}">Less</text>
     ${legendSwatches}
-    <text x="890" y="167" text-anchor="end" font-family="${mono}" font-size="9" fill="${t.subtle}">More</text>
+    <text x="890" y="190" text-anchor="end" font-family="${mono}" font-size="9" fill="${t.subtle}">More</text>
   </g>
   <rect x="0.5" y="0.5" width="${W - 1}" height="${H - 1}" rx="16" fill="none" stroke="${t.border}" stroke-width="1"/>
 </svg>
@@ -972,28 +1424,57 @@ function renderRepoCard(repo, mode) {
 
 async function main() {
   const fromCache = process.argv.includes('--from-cache') && fs.existsSync(DATA_PATH);
-  const data = fromCache ? JSON.parse(fs.readFileSync(DATA_PATH, 'utf8')) : await collectAllData();
   const prevRaw = fs.existsSync(DATA_PATH) ? fs.readFileSync(DATA_PATH, 'utf8') : '';
+  const prevStats = prevRaw ? JSON.parse(prevRaw) : null;
+
+  let data;
+  let forbidden = { fullNames: new Set(), orgLogins: new Set() };
+  if (fromCache) {
+    data = prevStats;
+  } else {
+    const collected = await collectAllData(prevStats);
+    data = collected.data;
+    forbidden = collected.forbidden;
+  }
+
   const comparable = JSON.stringify({ ...data, asOfDate: undefined });
-  const prevComparable = prevRaw ? JSON.stringify({ ...JSON.parse(prevRaw), asOfDate: undefined }) : '';
+  const prevComparable = prevStats ? JSON.stringify({ ...prevStats, asOfDate: undefined }) : '';
 
   if (!fromCache && comparable === prevComparable && process.env.FORCE_WRITE !== '1') {
     console.log('No metric changes detected; skipping SVG rewrite.');
     return;
   }
 
-  fs.writeFileSync(DATA_PATH, JSON.stringify(data, null, 2) + '\n', 'utf8');
-  fs.writeFileSync(path.join(OUT_DIR, 'stats-dark.svg'), renderStatsCard(data, 'dark'), 'utf8');
-  fs.writeFileSync(path.join(OUT_DIR, 'stats-light.svg'), renderStatsCard(data, 'light'), 'utf8');
-  fs.writeFileSync(path.join(OUT_DIR, 'activity-dark.svg'), renderActivityCard(data, 'dark'), 'utf8');
-  fs.writeFileSync(path.join(OUT_DIR, 'activity-light.svg'), renderActivityCard(data, 'light'), 'utf8');
-  for (const repo of data.featuredRepos || []) {
-    fs.writeFileSync(path.join(OUT_DIR, `repo-${repo.slug}-dark.svg`), renderRepoCard(repo, 'dark'), 'utf8');
-    fs.writeFileSync(path.join(OUT_DIR, `repo-${repo.slug}-light.svg`), renderRepoCard(repo, 'light'), 'utf8');
+  const jsonText = JSON.stringify(data, null, 2) + '\n';
+  const statsDark = renderStatsCard(data, 'dark');
+  const statsLight = renderStatsCard(data, 'light');
+  const activityDark = renderActivityCard(data, 'dark');
+  const activityLight = renderActivityCard(data, 'light');
+  const repoAssets = (data.featuredRepos || []).map((repo) => ({
+    slug: repo.slug,
+    dark: renderRepoCard(repo, 'dark'),
+    light: renderRepoCard(repo, 'light'),
+  }));
+
+  // Verify zero private/org repo or org login leakage before writing any output
+  assertAnonymized(
+    [jsonText, statsDark, statsLight, activityDark, activityLight, ...repoAssets.flatMap((r) => [r.dark, r.light])],
+    forbidden
+  );
+
+  fs.writeFileSync(DATA_PATH, jsonText, 'utf8');
+  fs.writeFileSync(path.join(OUT_DIR, 'stats-dark.svg'), statsDark, 'utf8');
+  fs.writeFileSync(path.join(OUT_DIR, 'stats-light.svg'), statsLight, 'utf8');
+  fs.writeFileSync(path.join(OUT_DIR, 'activity-dark.svg'), activityDark, 'utf8');
+  fs.writeFileSync(path.join(OUT_DIR, 'activity-light.svg'), activityLight, 'utf8');
+  for (const r of repoAssets) {
+    fs.writeFileSync(path.join(OUT_DIR, `repo-${r.slug}-dark.svg`), r.dark, 'utf8');
+    fs.writeFileSync(path.join(OUT_DIR, `repo-${r.slug}-light.svg`), r.light, 'utf8');
   }
 
+  const topSummary = (data.languages || []).slice(0, 4).map((l) => `${l.name} ${l.pct.toFixed(1)}%`).join(', ');
   console.log(
-    `Updated SVGs: 1y=${data.lastYearContributions}, allTime=${data.allTimeContributions}, streak=${data.currentStreak}d (best ${data.longestStreak}d), followers=${data.followers}, stars=${data.totalStars}, repos=${data.publicRepos}, fallback=${data.langFallbackUsed}`
+    `Updated SVGs: 1y=${data.lastYearContributions}, allTime=${data.allTimeContributions}, streak=${data.currentStreak}d (best ${data.longestStreak}d), scope=${data.languageScope}, privateLive=${data.privateMetricsLive}, langs=[${topSummary}], fallback=${data.langFallbackUsed}`
   );
 }
 

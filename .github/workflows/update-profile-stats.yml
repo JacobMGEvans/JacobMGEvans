@@ -41,9 +41,14 @@ jobs:
       - name: Generate live GitHub telemetry SVGs
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PROFILE_STATS_TOKEN: ${{ secrets.PROFILE_STATS_TOKEN }}
           GITHUB_USERNAME: JacobMGEvans
           STATS_OUT_DIR: /tmp/stats-branch
-        run: node .github/scripts/generate-stats.mjs
+        run: |
+          if [ -z "${PROFILE_STATS_TOKEN:-}" ]; then
+            echo "::warning::PROFILE_STATS_TOKEN secret is not set. Live private/org metrics cannot refresh in Actions; preserving cached anonymized snapshot if present."
+          fi
+          node .github/scripts/generate-stats.mjs
 
       - name: Publish updated SVGs to stats branch
         run: |

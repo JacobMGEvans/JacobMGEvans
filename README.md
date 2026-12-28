@@ -51,11 +51,11 @@ I build developer tools, resilient cloud systems, and welcoming open-source comm
 ### Live GitHub Telemetry
 
 <p align="center">
-  <a href="https://github.com/JacobMGEvans"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/JacobMGEvans/JacobMGEvans/stats/stats-dark.svg" /><source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/JacobMGEvans/JacobMGEvans/stats/stats-light.svg" /><img alt="Live GitHub stats, 12-month velocity, and 2017–2026 trajectory for JacobMGEvans" src="https://raw.githubusercontent.com/JacobMGEvans/JacobMGEvans/stats/stats-dark.svg" width="100%" /></picture></a>
+  <a href="https://github.com/JacobMGEvans"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/JacobMGEvans/JacobMGEvans/stats/stats-dark.svg" /><source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/JacobMGEvans/JacobMGEvans/stats/stats-light.svg" /><img alt="Live GitHub telemetry, public vs anonymized private split, 12-month velocity, and 2017–2026 trajectory for JacobMGEvans" src="https://raw.githubusercontent.com/JacobMGEvans/JacobMGEvans/stats/stats-dark.svg" width="100%" /></picture></a>
 </p>
 
 <p align="center">
-  <a href="https://github.com/JacobMGEvans?tab=repositories"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/JacobMGEvans/JacobMGEvans/stats/activity-dark.svg" /><source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/JacobMGEvans/JacobMGEvans/stats/activity-light.svg" /><img alt="Top public languages and 52-week contribution cadence for JacobMGEvans" src="https://raw.githubusercontent.com/JacobMGEvans/JacobMGEvans/stats/activity-dark.svg" width="100%" /></picture></a>
+  <a href="https://github.com/JacobMGEvans?tab=repositories"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/JacobMGEvans/JacobMGEvans/stats/activity-dark.svg" /><source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/JacobMGEvans/JacobMGEvans/stats/activity-light.svg" /><img alt="All languages including anonymized private repos and 52-week contribution cadence for JacobMGEvans" src="https://raw.githubusercontent.com/JacobMGEvans/JacobMGEvans/stats/activity-dark.svg" width="100%" /></picture></a>
 </p>
 
 <p align="center">
