@@ -263,9 +263,7 @@ async function collectAllData() {
     );
     const parsed = parseContributionCalendar(html);
     yearly.push({ year: yr, total: parsed.total });
-    if (yr >= currentYear - 1) {
-      allDaysForStreak.push(...parsed.days);
-    }
+    allDaysForStreak.push(...parsed.days);
     if (yr === currentYear - 1) prevYearDays = parsed.days;
   }
   const allTimeContributions = yearly.reduce((s, y) => s + y.total, 0);
@@ -365,7 +363,7 @@ function renderStatsCard(data, mode) {
       };
 
   const W = 920;
-  const H = 264;
+  const H = 350;
   const mono = `ui-monospace, 'SF Mono', Menlo, Consolas, monospace`;
   const sans = `-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', 'Helvetica Neue', sans-serif`;
 
@@ -431,7 +429,7 @@ function renderStatsCard(data, mode) {
     {
       label: 'CURRENT STREAK',
       value: `${data.currentStreak}d`,
-      sub: `best recent: ${data.longestStreak} days`,
+      sub: `all-time best: ${data.longestStreak} days`,
       x: 30,
       y: 158,
     },
@@ -453,6 +451,39 @@ function renderStatsCard(data, mode) {
     )
     .join('\n');
 
+  // Yearly 2017-present bar strip
+  const yearly = data.yearly || [];
+  const yMax = Math.max(...yearly.map((y) => y.total), 1);
+  const stripX = 30;
+  const stripW = W - 60;
+  const stripTop = 266;
+  const stripH = 34;
+  const barGap = 8;
+  const barCount = Math.max(yearly.length, 1);
+  const barW = (stripW - barGap * (barCount - 1)) / barCount;
+
+  const lastY = yearly[yearly.length - 1];
+  const prevY = yearly[yearly.length - 2];
+  let yoyLabel = '';
+  if (lastY && prevY && prevY.total > 0) {
+    const pct = Math.round(((lastY.total - prevY.total) / prevY.total) * 100);
+    yoyLabel = `${prevY.year} → ${lastY.year}: ${pct >= 0 ? '+' : ''}${fmtNum(pct)}% YoY`;
+  }
+
+  const yearlyBars = yearly
+    .map((y, i) => {
+      const bx = stripX + i * (barW + barGap);
+      const bh = Math.max(3, (y.total / yMax) * stripH);
+      const by = stripTop + stripH - bh;
+      const isLatest = i === yearly.length - 1;
+      const fill = isLatest ? `url(#yearLatest-${mode})` : t.cyan;
+      const op = isLatest ? '1' : '0.52';
+      return `<rect x="${bx.toFixed(1)}" y="${by.toFixed(1)}" width="${barW.toFixed(1)}" height="${bh.toFixed(1)}" rx="3" fill="${fill}" fill-opacity="${op}"><title>${y.year}: ${fmtNum(y.total)} contributions</title></rect>
+      <text x="${(bx + barW / 2).toFixed(1)}" y="${stripTop + stripH + 12}" text-anchor="middle" font-family="${mono}" font-size="8.6" fill="${isLatest ? t.text : t.subtle}">${y.year}</text>
+      <text x="${(bx + barW / 2).toFixed(1)}" y="${(by - 4).toFixed(1)}" text-anchor="middle" font-family="${mono}" font-size="8" fill="${isLatest ? t.peak : t.subtle}">${escapeXml(fmtCompact(y.total))}</text>`;
+    })
+    .join('\n');
+
   // Subtle mountain ridge silhouette watermark behind bottom-left
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="Live GitHub telemetry for ${escapeXml(data.username)}">
   <defs>
@@ -472,6 +503,10 @@ function renderStatsCard(data, mode) {
       <stop offset="0%" stop-color="${t.cyan}"/>
       <stop offset="72%" stop-color="${t.blue}"/>
       <stop offset="100%" stop-color="${t.peak}"/>
+    </linearGradient>
+    <linearGradient id="yearLatest-${mode}" x1="0" y1="1" x2="0" y2="0">
+      <stop offset="0%" stop-color="${t.cyan}"/>
+      <stop offset="100%" stop-color="${t.magenta}"/>
     </linearGradient>
     <linearGradient id="areaGrad-${mode}" x1="0" y1="0" x2="0" y2="1">
       <stop offset="0%" stop-color="${t.cyan}" stop-opacity="${isDark ? '0.28' : '0.22'}"/>
@@ -515,10 +550,16 @@ function renderStatsCard(data, mode) {
     ${dots}
     ${xLabels}
 
-    <!-- Footer -->
+    <!-- Yearly Growth Strip -->
     <line x1="30" y1="234" x2="${W - 30}" y2="234" stroke="${t.divider}" stroke-width="1"/>
-    <text x="30" y="251" font-family="${mono}" font-size="9.5" fill="${t.subtle}">Auto-synced via GitHub Actions</text>
-    <text x="${W - 30}" y="251" text-anchor="end" font-family="${mono}" font-size="9.5" fill="${t.subtle}">Updated ${escapeXml(data.asOfDate)} UTC</text>
+    <text x="30" y="251" font-family="${mono}" font-size="9.5" font-weight="600" letter-spacing="0.09em" fill="${t.muted}">YEARLY TRAJECTORY (${yearly[0]?.year || data.createdYear}–${yearly[yearly.length - 1]?.year || ''})</text>
+    ${yoyLabel ? `<text x="${W - 30}" y="251" text-anchor="end" font-family="${mono}" font-size="9.5" font-weight="600" fill="${t.peak}">${escapeXml(yoyLabel)}</text>` : ''}
+    ${yearlyBars}
+
+    <!-- Footer -->
+    <line x1="30" y1="322" x2="${W - 30}" y2="322" stroke="${t.divider}" stroke-width="1"/>
+    <text x="30" y="338" font-family="${mono}" font-size="9" fill="${t.subtle}">Auto-synced via GitHub Actions</text>
+    <text x="${W - 30}" y="338" text-anchor="end" font-family="${mono}" font-size="9" fill="${t.subtle}">Updated ${escapeXml(data.asOfDate)} UTC</text>
   </g>
   <rect x="0.5" y="0.5" width="${W - 1}" height="${H - 1}" rx="16" fill="none" stroke="${t.border}" stroke-width="1"/>
 </svg>
