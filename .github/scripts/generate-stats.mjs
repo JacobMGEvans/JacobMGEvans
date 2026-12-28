@@ -3,7 +3,7 @@ import path from 'node:path';
 
 const USERNAME = process.env.GITHUB_USERNAME || 'JacobMGEvans';
 const TOKEN = process.env.GITHUB_TOKEN || '';
-const OUT_DIR = path.resolve(process.cwd(), '.github/assets');
+const OUT_DIR = path.resolve(process.cwd(), process.env.STATS_OUT_DIR || '.github/assets');
 const DATA_PATH = path.join(OUT_DIR, 'stats.json');
 
 fs.mkdirSync(OUT_DIR, { recursive: true });

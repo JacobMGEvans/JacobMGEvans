@@ -27,23 +27,47 @@ jobs:
         with:
           node-version: '24'
 
+      - name: Prepare orphan stats worktree
+        run: |
+          if git ls-remote --exit-code --heads origin stats >/dev/null 2>&1; then
+            git fetch origin stats:stats
+            git worktree add /tmp/stats-branch stats
+          else
+            git worktree add --detach /tmp/stats-branch
+            git -C /tmp/stats-branch checkout --orphan stats
+            git -C /tmp/stats-branch rm -rf . >/dev/null 2>&1 || true
+          fi
+
       - name: Generate live GitHub telemetry SVGs
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GITHUB_USERNAME: JacobMGEvans
+          STATS_OUT_DIR: /tmp/stats-branch
         run: node .github/scripts/generate-stats.mjs
+
+      - name: Publish updated SVGs to stats branch
+        run: |
+          git -C /tmp/stats-branch add -A
+          if git -C /tmp/stats-branch diff --cached --quiet; then
+            echo "Stats unchanged; nothing to push to stats branch."
+            exit 0
+          fi
+          git -C /tmp/stats-branch config user.name "github-actions[bot]"
+          git -C /tmp/stats-branch config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git -C /tmp/stats-branch commit -m "chore(stats): refresh live GitHub telemetry"
+          git -C /tmp/stats-branch push origin stats
 
       - name: Sync latest DEV.to posts
         run: node .github/scripts/sync-devto.mjs
 
-      - name: Commit updated stats and posts if changed
+      - name: Commit README only if new DEV.to post appeared
         run: |
-          if git diff --quiet -- .github/assets/ README.md; then
-            echo "Stats and DEV.to posts unchanged; nothing to commit."
+          if git diff --quiet -- README.md; then
+            echo "DEV.to posts unchanged; main branch stays clean."
             exit 0
           fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add .github/assets/stats.json .github/assets/stats-dark.svg .github/assets/stats-light.svg .github/assets/activity-dark.svg .github/assets/activity-light.svg .github/assets/repo-*.svg README.md
-          git commit -m "chore(profile): refresh live GitHub stats and posts [skip ci]"
-          git push
+          git add README.md
+          git commit -m "chore(profile): sync latest DEV.to posts [skip ci]"
+          git push origin main
