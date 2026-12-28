@@ -68,32 +68,12 @@ I build developer tools, resilient cloud systems, and welcoming open-source comm
 
 ### Featured Open Source
 
-<table>
-  <tr>
-    <td width="50%" valign="top">
-      <strong><a href="https://github.com/OpenSourceRaidGuild/tutorial-quest">OSRG / tutorial-quest</a></strong><br />
-      <sub>Gamified onboarding quest for newcomers taking on their first open-source PRs.</sub><br /><br />
-      <code>Astro</code> · <code>OSS Onboarding</code> · <a href="https://osrg.t3.gg/">osrg.t3.gg</a>
-    </td>
-    <td width="50%" valign="top">
-      <strong><a href="https://github.com/JacobMGEvans/Turbo-R2-Archive">Turbo-R2-Archive</a></strong><br />
-      <sub>Turborepo API-compliant remote caching powered by Cloudflare Workers and R2.</sub><br /><br />
-      <code>TypeScript</code> · <code>Cloudflare Workers</code> · <code>R2</code>
-    </td>
-  </tr>
-  <tr>
-    <td width="50%" valign="top">
-      <strong><a href="https://github.com/JacobMGEvans/stripe-with-webhooks-and-metadata">stripe-with-webhooks-and-metadata</a></strong><br />
-      <sub>Practical reference for syncing Stripe webhooks and user metadata cleanly.</sub><br /><br />
-      <code>TypeScript</code> · <code>Stripe</code> · <code>Webhooks</code>
-    </td>
-    <td width="50%" valign="top">
-      <strong><a href="https://github.com/JacobMGEvans/crucible">crucible</a></strong><br />
-      <sub>Tooling for syncing live API responses into mock JSON for tests and backup servers.</sub><br /><br />
-      <code>TypeScript</code> · <code>Testing</code> · <code>DX</code>
-    </td>
-  </tr>
-</table>
+<p align="center">
+  <a href="https://github.com/OpenSourceRaidGuild/tutorial-quest"><picture><source media="(prefers-color-scheme: dark)" srcset="./.github/assets/repo-tutorial-quest-dark.svg" /><source media="(prefers-color-scheme: light)" srcset="./.github/assets/repo-tutorial-quest-light.svg" /><img alt="OSRG / tutorial-quest" src="./.github/assets/repo-tutorial-quest-dark.svg" width="412" /></picture></a>&nbsp;&nbsp;<a href="https://github.com/JacobMGEvans/Turbo-R2-Archive"><picture><source media="(prefers-color-scheme: dark)" srcset="./.github/assets/repo-turbo-r2-archive-dark.svg" /><source media="(prefers-color-scheme: light)" srcset="./.github/assets/repo-turbo-r2-archive-light.svg" /><img alt="Turbo-R2-Archive" src="./.github/assets/repo-turbo-r2-archive-dark.svg" width="412" /></picture></a>
+</p>
+<p align="center">
+  <a href="https://github.com/JacobMGEvans/stripe-with-webhooks-and-metadata"><picture><source media="(prefers-color-scheme: dark)" srcset="./.github/assets/repo-stripe-webhooks-dark.svg" /><source media="(prefers-color-scheme: light)" srcset="./.github/assets/repo-stripe-webhooks-light.svg" /><img alt="stripe-with-webhooks-and-metadata" src="./.github/assets/repo-stripe-webhooks-dark.svg" width="412" /></picture></a>&nbsp;&nbsp;<a href="https://github.com/JacobMGEvans/crucible"><picture><source media="(prefers-color-scheme: dark)" srcset="./.github/assets/repo-crucible-dark.svg" /><source media="(prefers-color-scheme: light)" srcset="./.github/assets/repo-crucible-light.svg" /><img alt="crucible" src="./.github/assets/repo-crucible-dark.svg" width="412" /></picture></a>
+</p>
 
 <p align="center">
   <picture>

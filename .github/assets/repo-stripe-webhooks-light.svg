@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 446 132" width="446" height="132" role="img" aria-label="JacobMGEvans/stripe-with-webhooks-and-metadata — Practical reference for syncing Stripe webhooks and user metadata cleanly.">
+  <defs>
+    <clipPath id="rc-stripe-webhooks-light">
+      <rect x="0.5" y="0.5" width="445" height="131" rx="13"/>
+    </clipPath>
+    <linearGradient id="rb-stripe-webhooks-light" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="100%" stop-color="#f8fafc"/>
+    </linearGradient>
+    <linearGradient id="ra-stripe-webhooks-light" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#0284c7"/>
+      <stop offset="100%" stop-color="#c026d3"/>
+    </linearGradient>
+  </defs>
+  <g clip-path="url(#rc-stripe-webhooks-light)">
+    <rect x="0" y="0" width="446" height="132" fill="url(#rb-stripe-webhooks-light)"/>
+    <rect x="0" y="0" width="3" height="132" fill="url(#ra-stripe-webhooks-light)"/>
+
+    <!-- Repo icon -->
+    <path d="M22 21.5h11a1.5 1.5 0 0 1 1.5 1.5v10.5a1.5 1.5 0 0 1-1.5 1.5H23.5a2 2 0 0 1-2-2V23.5a2 2 0 0 1 2-2Z" fill="none" stroke="#475569" stroke-width="1.25"/>
+    <line x1="25" y1="30.5" x2="34.5" y2="30.5" stroke="#475569" stroke-width="1.1" stroke-opacity="0.6"/>
+    <text x="42" y="32" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', 'Helvetica Neue', sans-serif" font-size="14.5" font-weight="700" letter-spacing="-0.015em" fill="#0369a1">stripe-with-webhooks-and-metadata</text>
+
+    <!-- Description -->
+    <text x="21" y="56" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', 'Helvetica Neue', sans-serif" font-size="12" fill="#334155">Practical reference for syncing Stripe webhooks and user</text>
+    <text x="21" y="73" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', 'Helvetica Neue', sans-serif" font-size="12" fill="#334155">metadata cleanly.</text>
+
+    <line x1="21" y1="94" x2="428" y2="94" stroke="rgba(15,23,42,0.08)" stroke-width="1"/>
+
+    <!-- Language -->
+    <circle cx="25.5" cy="110" r="4.2" fill="#3178c6"/>
+    <text x="35" y="113.5" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', 'Helvetica Neue', sans-serif" font-size="11" font-weight="550" fill="#334155">TypeScript</text>
+
+    <!-- Stars -->
+    <g transform="translate(106, 103)">
+      <path d="M6.5 1.2l1.62 3.28 3.62.53-2.62 2.55.62 3.6L6.5 9.46l-3.24 1.7.62-3.6L1.26 5.01l3.62-.53L6.5 1.2Z" fill="#ca8a04"/>
+      <text x="16" y="10.5" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="10.2" font-weight="600" fill="#334155">17</text>
+    </g>
+    <g transform="translate(160, 103)">
+          <path d="M5 3.25a.75.75 0 1 1-1.5 0 .75.75 0 0 1 1.5 0Zm6.25.75a.75.75 0 1 0 0-1.5.75.75 0 0 0 0 1.5ZM8.5 12.25a.75.75 0 1 0-1.5 0 .75.75 0 0 0 1.5 0ZM4.25 5.5v1.25c0 .966.784 1.75 1.75 1.75h3.5a1.75 1.75 0 0 0 1.75-1.75V5.5M7.75 8.5v2" fill="none" stroke="#475569" stroke-width="1.15" stroke-linecap="round"/>
+          <text x="16" y="10.5" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="10.2" fill="#475569">4</text>
+        </g>
+
+    <!-- Tag / updated -->
+    <text x="428" y="113.5" text-anchor="end" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="9.5" fill="#64748b">Stripe Webhooks · Jun 2024</text>
+  </g>
+  <rect x="0.5" y="0.5" width="445" height="131" rx="13" fill="none" stroke="rgba(15,23,42,0.13)" stroke-width="1"/>
+</svg>

@@ -1989,5 +1989,55 @@
       "count": 0
     }
   ],
-  "asOfDate": "2026-12-28"
+  "asOfDate": "2026-12-28",
+  "featuredRepos": [
+    {
+      "slug": "tutorial-quest",
+      "fullName": "OpenSourceRaidGuild/tutorial-quest",
+      "displayName": "OSRG / tutorial-quest",
+      "description": "Gamified onboarding quest for newcomers taking on their first open-source PRs.",
+      "tag": "OSS Onboarding",
+      "stars": 39,
+      "forks": 6,
+      "language": "Astro",
+      "langColor": "#ff5a03",
+      "pushedAt": "2023-01-02"
+    },
+    {
+      "slug": "turbo-r2-archive",
+      "fullName": "JacobMGEvans/Turbo-R2-Archive",
+      "displayName": "Turbo-R2-Archive",
+      "description": "Turborepo API-compliant remote caching powered by Cloudflare Workers and R2.",
+      "tag": "Cloudflare R2",
+      "stars": 7,
+      "forks": 2,
+      "language": "TypeScript",
+      "langColor": "#3178c6",
+      "pushedAt": "2023-09-29"
+    },
+    {
+      "slug": "stripe-webhooks",
+      "fullName": "JacobMGEvans/stripe-with-webhooks-and-metadata",
+      "displayName": "stripe-with-webhooks-and-metadata",
+      "description": "Practical reference for syncing Stripe webhooks and user metadata cleanly.",
+      "tag": "Stripe Webhooks",
+      "stars": 17,
+      "forks": 4,
+      "language": "TypeScript",
+      "langColor": "#3178c6",
+      "pushedAt": "2024-06-28"
+    },
+    {
+      "slug": "crucible",
+      "fullName": "JacobMGEvans/crucible",
+      "displayName": "crucible",
+      "description": "Tooling for syncing live API responses into mock JSON for tests and backup servers.",
+      "tag": "Testing / DX",
+      "stars": 3,
+      "forks": 0,
+      "language": "TypeScript",
+      "langColor": "#3178c6",
+      "pushedAt": "2026-03-06"
+    }
+  ]
 }

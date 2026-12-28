@@ -184,6 +184,37 @@ const LANG_COLORS = {
   Other: '#64748b',
 };
 
+const FEATURED_REPOS = [
+  {
+    slug: 'tutorial-quest',
+    fullName: 'OpenSourceRaidGuild/tutorial-quest',
+    displayName: 'OSRG / tutorial-quest',
+    description: 'Gamified onboarding quest for newcomers taking on their first open-source PRs.',
+    tag: 'OSS Onboarding',
+  },
+  {
+    slug: 'turbo-r2-archive',
+    fullName: 'JacobMGEvans/Turbo-R2-Archive',
+    displayName: 'Turbo-R2-Archive',
+    description: 'Turborepo API-compliant remote caching powered by Cloudflare Workers and R2.',
+    tag: 'Cloudflare R2',
+  },
+  {
+    slug: 'stripe-webhooks',
+    fullName: 'JacobMGEvans/stripe-with-webhooks-and-metadata',
+    displayName: 'stripe-with-webhooks-and-metadata',
+    description: 'Practical reference for syncing Stripe webhooks and user metadata cleanly.',
+    tag: 'Stripe Webhooks',
+  },
+  {
+    slug: 'crucible',
+    fullName: 'JacobMGEvans/crucible',
+    displayName: 'crucible',
+    description: 'Tooling for syncing live API responses into mock JSON for tests and backup servers.',
+    tag: 'Testing / DX',
+  },
+];
+
 const MONTH_SHORT = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
 async function collectAllData() {
@@ -291,6 +322,28 @@ async function collectAllData() {
     if (b) b.total += d.count;
   }
 
+  // Live metadata for featured public repos
+  const repoByFullName = new Map(ownPublic.map((r) => [r.full_name.toLowerCase(), r]));
+  const featuredRepos = [];
+  for (const spec of FEATURED_REPOS) {
+    let info = repoByFullName.get(spec.fullName.toLowerCase());
+    if (!info) {
+      try {
+        info = await fetchJson(`https://api.github.com/repos/${spec.fullName}`);
+      } catch {
+        info = null;
+      }
+    }
+    featuredRepos.push({
+      ...spec,
+      stars: info?.stargazers_count ?? 0,
+      forks: info?.forks_count ?? 0,
+      language: info?.language || 'TypeScript',
+      langColor: LANG_COLORS[info?.language] || '#64748b',
+      pushedAt: info?.pushed_at ? info.pushed_at.slice(0, 10) : '',
+    });
+  }
+
   return {
     username: USERNAME,
     createdYear,
@@ -311,6 +364,7 @@ async function collectAllData() {
     yearly,
     languages: topLangs,
     langFallbackUsed,
+    featuredRepos,
     calendarDays: rolling.days.slice(-371), // up to 53 weeks
     asOfDate: todayIso,
   };
@@ -758,6 +812,140 @@ function renderActivityCard(data, mode) {
 `;
 }
 
+function wrapLines(text, maxChars = 54, maxLines = 2) {
+  const words = text.split(/\s+/);
+  const lines = [];
+  let line = '';
+  for (const w of words) {
+    if (!line) {
+      line = w;
+    } else if ((line + ' ' + w).length <= maxChars) {
+      line += ' ' + w;
+    } else {
+      lines.push(line);
+      line = w;
+      if (lines.length === maxLines - 1) break;
+    }
+  }
+  const consumed = lines.join(' ').split(/\s+/).filter(Boolean).length;
+  const rest = words.slice(consumed).join(' ');
+  if (rest) {
+    lines.push(rest.length > maxChars ? `${rest.slice(0, maxChars - 1).trimEnd()}…` : rest);
+  } else if (line && lines.length < maxLines) {
+    lines.push(line);
+  }
+  return lines.slice(0, maxLines);
+}
+
+function formatPushed(iso) {
+  if (!iso) return '';
+  const [y, m] = iso.split('-');
+  return `${MONTH_SHORT[Number(m) - 1]} ${y}`;
+}
+
+function renderRepoCard(repo, mode) {
+  const isDark = mode === 'dark';
+  const t = isDark
+    ? {
+        bg: '#080d16',
+        bg2: '#0c1322',
+        border: 'rgba(148,163,184,0.20)',
+        title: '#38bdf8',
+        text: '#cbd5e1',
+        muted: '#94a3b8',
+        subtle: '#64748b',
+        cyan: '#00f0ff',
+        magenta: '#df00fe',
+        star: '#fef851',
+        pillBg: 'rgba(0,240,255,0.09)',
+        pillBorder: 'rgba(34,211,238,0.25)',
+        pillText: '#a5f3fc',
+        divider: 'rgba(148,163,184,0.12)',
+      }
+    : {
+        bg: '#ffffff',
+        bg2: '#f8fafc',
+        border: 'rgba(15,23,42,0.13)',
+        title: '#0369a1',
+        text: '#334155',
+        muted: '#475569',
+        subtle: '#64748b',
+        cyan: '#0284c7',
+        magenta: '#c026d3',
+        star: '#ca8a04',
+        pillBg: 'rgba(2,132,199,0.07)',
+        pillBorder: 'rgba(2,132,199,0.22)',
+        pillText: '#0369a1',
+        divider: 'rgba(15,23,42,0.08)',
+      };
+
+  const W = 446;
+  const H = 132;
+  const mono = `ui-monospace, 'SF Mono', Menlo, Consolas, monospace`;
+  const sans = `-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', 'Helvetica Neue', sans-serif`;
+  const descLines = wrapLines(repo.description, 56, 2);
+  const pushedLabel = formatPushed(repo.pushedAt);
+
+  const forkGroup =
+    repo.forks > 0
+      ? `<g transform="translate(${146 + String(repo.stars).length * 7}, 103)">
+          <path d="M5 3.25a.75.75 0 1 1-1.5 0 .75.75 0 0 1 1.5 0Zm6.25.75a.75.75 0 1 0 0-1.5.75.75 0 0 0 0 1.5ZM8.5 12.25a.75.75 0 1 0-1.5 0 .75.75 0 0 0 1.5 0ZM4.25 5.5v1.25c0 .966.784 1.75 1.75 1.75h3.5a1.75 1.75 0 0 0 1.75-1.75V5.5M7.75 8.5v2" fill="none" stroke="${t.muted}" stroke-width="1.15" stroke-linecap="round"/>
+          <text x="16" y="10.5" font-family="${mono}" font-size="10.2" fill="${t.muted}">${fmtNum(repo.forks)}</text>
+        </g>`
+      : '';
+
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="${escapeXml(repo.fullName)} — ${escapeXml(repo.description)}">
+  <defs>
+    <clipPath id="rc-${escapeXml(repo.slug)}-${mode}">
+      <rect x="0.5" y="0.5" width="${W - 1}" height="${H - 1}" rx="13"/>
+    </clipPath>
+    <linearGradient id="rb-${escapeXml(repo.slug)}-${mode}" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="${t.bg}"/>
+      <stop offset="100%" stop-color="${t.bg2}"/>
+    </linearGradient>
+    <linearGradient id="ra-${escapeXml(repo.slug)}-${mode}" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="${t.cyan}"/>
+      <stop offset="100%" stop-color="${t.magenta}"/>
+    </linearGradient>
+  </defs>
+  <g clip-path="url(#rc-${escapeXml(repo.slug)}-${mode})">
+    <rect x="0" y="0" width="${W}" height="${H}" fill="url(#rb-${escapeXml(repo.slug)}-${mode})"/>
+    <rect x="0" y="0" width="3" height="${H}" fill="url(#ra-${escapeXml(repo.slug)}-${mode})"/>
+
+    <!-- Repo icon -->
+    <path d="M22 21.5h11a1.5 1.5 0 0 1 1.5 1.5v10.5a1.5 1.5 0 0 1-1.5 1.5H23.5a2 2 0 0 1-2-2V23.5a2 2 0 0 1 2-2Z" fill="none" stroke="${t.muted}" stroke-width="1.25"/>
+    <line x1="25" y1="30.5" x2="34.5" y2="30.5" stroke="${t.muted}" stroke-width="1.1" stroke-opacity="0.6"/>
+    <text x="42" y="32" font-family="${sans}" font-size="14.5" font-weight="700" letter-spacing="-0.015em" fill="${t.title}">${escapeXml(repo.displayName)}</text>
+
+    <!-- Description -->
+    ${descLines
+      .map(
+        (ln, i) =>
+          `<text x="21" y="${56 + i * 17}" font-family="${sans}" font-size="12" fill="${t.text}">${escapeXml(ln)}</text>`
+      )
+      .join('\n    ')}
+
+    <line x1="21" y1="94" x2="${W - 18}" y2="94" stroke="${t.divider}" stroke-width="1"/>
+
+    <!-- Language -->
+    <circle cx="25.5" cy="110" r="4.2" fill="${repo.langColor}"/>
+    <text x="35" y="113.5" font-family="${sans}" font-size="11" font-weight="550" fill="${t.text}">${escapeXml(repo.language)}</text>
+
+    <!-- Stars -->
+    <g transform="translate(106, 103)">
+      <path d="M6.5 1.2l1.62 3.28 3.62.53-2.62 2.55.62 3.6L6.5 9.46l-3.24 1.7.62-3.6L1.26 5.01l3.62-.53L6.5 1.2Z" fill="${t.star}"/>
+      <text x="16" y="10.5" font-family="${mono}" font-size="10.2" font-weight="600" fill="${t.text}">${fmtNum(repo.stars)}</text>
+    </g>
+    ${forkGroup}
+
+    <!-- Tag / updated -->
+    <text x="${W - 18}" y="113.5" text-anchor="end" font-family="${mono}" font-size="9.5" fill="${t.subtle}">${escapeXml(pushedLabel ? `${repo.tag} · ${pushedLabel}` : repo.tag)}</text>
+  </g>
+  <rect x="0.5" y="0.5" width="${W - 1}" height="${H - 1}" rx="13" fill="none" stroke="${t.border}" stroke-width="1"/>
+</svg>
+`;
+}
+
 async function main() {
   const fromCache = process.argv.includes('--from-cache') && fs.existsSync(DATA_PATH);
   const data = fromCache ? JSON.parse(fs.readFileSync(DATA_PATH, 'utf8')) : await collectAllData();
@@ -775,6 +963,10 @@ async function main() {
   fs.writeFileSync(path.join(OUT_DIR, 'stats-light.svg'), renderStatsCard(data, 'light'), 'utf8');
   fs.writeFileSync(path.join(OUT_DIR, 'activity-dark.svg'), renderActivityCard(data, 'dark'), 'utf8');
   fs.writeFileSync(path.join(OUT_DIR, 'activity-light.svg'), renderActivityCard(data, 'light'), 'utf8');
+  for (const repo of data.featuredRepos || []) {
+    fs.writeFileSync(path.join(OUT_DIR, `repo-${repo.slug}-dark.svg`), renderRepoCard(repo, 'dark'), 'utf8');
+    fs.writeFileSync(path.join(OUT_DIR, `repo-${repo.slug}-light.svg`), renderRepoCard(repo, 'light'), 'utf8');
+  }
 
   console.log(
     `Updated SVGs: 1y=${data.lastYearContributions}, allTime=${data.allTimeContributions}, streak=${data.currentStreak}d (best ${data.longestStreak}d), followers=${data.followers}, stars=${data.totalStars}, repos=${data.publicRepos}, fallback=${data.langFallbackUsed}`
