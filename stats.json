@@ -8,8 +8,8 @@
   "totalPublicReposIncludingForks": 55,
   "totalStars": 73,
   "totalForks": 10,
-  "lastYearContributions": 8813,
-  "allTimeContributions": 15311,
+  "lastYearContributions": 8841,
+  "allTimeContributions": 15339,
   "currentStreak": 57,
   "longestStreak": 57,
   "activeDaysLastYear": 341,
@@ -73,90 +73,261 @@
     {
       "key": "2026-12",
       "label": "Dec",
-      "total": 1650
+      "total": 1678
     }
   ],
   "yearly": [
     {
       "year": 2017,
-      "total": 466
+      "total": 466,
+      "publicCount": 283,
+      "privateCount": 183,
+      "privatePct": 39.4
     },
     {
       "year": 2018,
-      "total": 381
+      "total": 381,
+      "publicCount": 289,
+      "privateCount": 92,
+      "privatePct": 24.2
     },
     {
       "year": 2019,
-      "total": 300
+      "total": 300,
+      "publicCount": 273,
+      "privateCount": 27,
+      "privatePct": 9.1
     },
     {
       "year": 2020,
-      "total": 565
+      "total": 565,
+      "publicCount": 535,
+      "privateCount": 30,
+      "privatePct": 5.2
     },
     {
       "year": 2021,
-      "total": 840
+      "total": 840,
+      "publicCount": 803,
+      "privateCount": 37,
+      "privatePct": 4.4
     },
     {
       "year": 2022,
-      "total": 932
+      "total": 932,
+      "publicCount": 909,
+      "privateCount": 23,
+      "privatePct": 2.4
     },
     {
       "year": 2023,
-      "total": 1032
+      "total": 1032,
+      "publicCount": 949,
+      "privateCount": 83,
+      "privatePct": 8.1
     },
     {
       "year": 2024,
-      "total": 673
+      "total": 673,
+      "publicCount": 423,
+      "privateCount": 250,
+      "privatePct": 37.1
     },
     {
       "year": 2025,
-      "total": 1333
+      "total": 1333,
+      "publicCount": 363,
+      "privateCount": 970,
+      "privatePct": 72.8
     },
     {
       "year": 2026,
-      "total": 8789
+      "total": 8817,
+      "publicCount": 112,
+      "privateCount": 8705,
+      "privatePct": 98.7
     }
   ],
+  "languageScope": "all",
   "languages": [
     {
       "name": "TypeScript",
-      "bytes": 596780,
-      "pct": 73.86357307206272,
+      "pct": 51.46827088174122,
       "color": "#3178c6"
     },
     {
+      "name": "Rust",
+      "pct": 32.44640562782045,
+      "color": "#e58f55"
+    },
+    {
+      "name": "Python",
+      "pct": 6.775373402371137,
+      "color": "#38bdf8"
+    },
+    {
       "name": "JavaScript",
-      "bytes": 62152,
-      "pct": 7.692564753468351,
+      "pct": 3.5806415034891,
       "color": "#f1e05a"
     },
     {
-      "name": "CSS",
-      "bytes": 57419,
-      "pct": 7.106760451464139,
-      "color": "#a855f7"
+      "name": "HTML",
+      "pct": 2.116205664458456,
+      "color": "#f97316"
     },
     {
-      "name": "PHP",
-      "bytes": 53466,
-      "pct": 6.617496896462524,
-      "color": "#7c83b8"
+      "name": "Lean",
+      "pct": 0.7228442998794269,
+      "color": "#c084fc"
     },
     {
-      "name": "Shell",
-      "bytes": 19619,
-      "pct": 2.4282473274922056,
-      "color": "#34d399"
+      "name": "TLA+",
+      "pct": 0.5980971306868489,
+      "color": "#2dd4bf"
     },
     {
       "name": "Other",
-      "bytes": 18513,
-      "pct": 2.291357499050064,
-      "color": "#64748b"
+      "pct": 2.2921614895533624,
+      "color": "#64748b",
+      "breakdown": [
+        {
+          "name": "CSS",
+          "pct": 0.47809732555955375
+        },
+        {
+          "name": "Shell",
+          "pct": 0.35267425698873556
+        },
+        {
+          "name": "Wolfram",
+          "pct": 0.2522412073878367
+        },
+        {
+          "name": "Swift",
+          "pct": 0.19078955001343886
+        },
+        {
+          "name": "C++",
+          "pct": 0.15143309619559056
+        },
+        {
+          "name": "Dockerfile",
+          "pct": 0.1402307184541525
+        }
+      ]
     }
   ],
   "langFallbackUsed": false,
+  "privateMetrics": {
+    "syncedAt": "2026-12-28",
+    "rollingPrivatePct": 98.7,
+    "allTimePrivatePct": 68.2,
+    "publicReposContributed": 48,
+    "privateReposContributed": 75,
+    "trackedCommits": 7824,
+    "weighting": "commit-share-bytes",
+    "yearlySplits": {
+      "2017": {
+        "privatePct": 39.35
+      },
+      "2018": {
+        "privatePct": 24.21
+      },
+      "2019": {
+        "privatePct": 9.12
+      },
+      "2020": {
+        "privatePct": 5.23
+      },
+      "2021": {
+        "privatePct": 4.43
+      },
+      "2022": {
+        "privatePct": 2.42
+      },
+      "2023": {
+        "privatePct": 8.08
+      },
+      "2024": {
+        "privatePct": 37.1
+      },
+      "2025": {
+        "privatePct": 72.78
+      },
+      "2026": {
+        "privatePct": 98.73
+      }
+    },
+    "languages": [
+      {
+        "name": "TypeScript",
+        "pct": 51.46827088174122,
+        "color": "#3178c6"
+      },
+      {
+        "name": "Rust",
+        "pct": 32.44640562782045,
+        "color": "#e58f55"
+      },
+      {
+        "name": "Python",
+        "pct": 6.775373402371137,
+        "color": "#38bdf8"
+      },
+      {
+        "name": "JavaScript",
+        "pct": 3.5806415034891,
+        "color": "#f1e05a"
+      },
+      {
+        "name": "HTML",
+        "pct": 2.116205664458456,
+        "color": "#f97316"
+      },
+      {
+        "name": "Lean",
+        "pct": 0.7228442998794269,
+        "color": "#c084fc"
+      },
+      {
+        "name": "TLA+",
+        "pct": 0.5980971306868489,
+        "color": "#2dd4bf"
+      },
+      {
+        "name": "Other",
+        "pct": 2.2921614895533624,
+        "color": "#64748b",
+        "breakdown": [
+          {
+            "name": "CSS",
+            "pct": 0.47809732555955375
+          },
+          {
+            "name": "Shell",
+            "pct": 0.35267425698873556
+          },
+          {
+            "name": "Wolfram",
+            "pct": 0.2522412073878367
+          },
+          {
+            "name": "Swift",
+            "pct": 0.19078955001343886
+          },
+          {
+            "name": "C++",
+            "pct": 0.15143309619559056
+          },
+          {
+            "name": "Dockerfile",
+            "pct": 0.1402307184541525
+          }
+        ]
+      }
+    ]
+  },
+  "privateMetricsLive": true,
   "featuredRepos": [
     {
       "slug": "tutorial-quest",
@@ -2036,7 +2207,7 @@
     {
       "date": "2026-12-28",
       "level": 3,
-      "count": 86
+      "count": 114
     }
   ],
   "asOfDate": "2026-12-28"
