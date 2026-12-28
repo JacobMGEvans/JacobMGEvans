@@ -4,17 +4,17 @@
       <rect x="0.5" y="0.5" width="919" height="349" rx="16"/>
     </clipPath>
     <linearGradient id="bgGrad-light" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0%" stop-color="#ffffff"/>
-      <stop offset="100%" stop-color="#f8fafc"/>
+      <stop offset="0%" stop-color="#f8fcfc"/>
+      <stop offset="100%" stop-color="#f6f5fc"/>
     </linearGradient>
     <linearGradient id="topBar-light" x1="0" y1="0" x2="1" y2="0">
       <stop offset="0%" stop-color="#0284c7"/>
-      <stop offset="48%" stop-color="#2563eb"/>
+      <stop offset="48%" stop-color="#0ea5e9"/>
       <stop offset="100%" stop-color="#c026d3"/>
     </linearGradient>
     <linearGradient id="lineGrad-light" x1="0" y1="0" x2="1" y2="0">
       <stop offset="0%" stop-color="#0284c7"/>
-      <stop offset="72%" stop-color="#2563eb"/>
+      <stop offset="72%" stop-color="#0ea5e9"/>
       <stop offset="100%" stop-color="#a21caf"/>
     </linearGradient>
     <linearGradient id="yearLatest-light" x1="0" y1="1" x2="0" y2="0">
@@ -26,7 +26,7 @@
       <stop offset="100%" stop-color="#c026d3" stop-opacity="0.01"/>
     </linearGradient>
     <radialGradient id="cornerGlow-light" cx="0%" cy="0%" r="55%">
-      <stop offset="0%" stop-color="#0ea5e9" stop-opacity="0.07"/>
+      <stop offset="0%" stop-color="#0ea5e9" stop-opacity="0.08"/>
       <stop offset="100%" stop-color="#0ea5e9" stop-opacity="0"/>
     </radialGradient>
   </defs>
@@ -34,6 +34,15 @@
   <g clip-path="url(#cardClip-light)">
     <rect x="0" y="0" width="920" height="350" fill="url(#bgGrad-light)"/>
     <rect x="0" y="0" width="920" height="350" fill="url(#cornerGlow-light)"/>
+    <g transform="translate(-10, 10) scale(1.15)" fill="none" stroke="#0284c7" stroke-opacity="0.065" stroke-width="1">
+    <path d="M-40 160 C40 90, 120 120, 180 60 C240 0, 320 40, 390 -20"/>
+    <path d="M-30 195 C55 120, 140 150, 205 88 C265 30, 345 68, 420 10"/>
+    <path d="M-20 230 C70 155, 160 182, 230 116 C295 54, 370 96, 450 38"/>
+    <path d="M10 260 C95 190, 185 210, 255 148 C320 90, 395 126, 475 70"/>
+    <path d="M85 110 C115 72, 165 62, 195 88 C222 112, 210 158, 168 172 C125 186, 60 144, 85 110 Z"/>
+    <path d="M108 116 C126 94, 158 88, 176 104 C192 118, 184 146, 158 154 C132 162, 92 136, 108 116 Z"/>
+    <path d="M128 122 C138 110, 154 108, 164 116 C172 124, 168 136, 154 140 C140 144, 120 132, 128 122 Z"/>
+  </g>
     <rect x="0" y="0" width="920" height="2.5" fill="url(#topBar-light)"/>
 
     <!-- Header -->
@@ -68,7 +77,7 @@
 
     <!-- Monthly Trend Header -->
     <text x="404" y="72" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="10" font-weight="600" letter-spacing="0.09em" fill="#475569">MONTHLY VELOCITY (12M)</text>
-    <rect x="774" y="58" width="116" height="20" rx="10" fill="rgba(192,38,211,0.08)" stroke="rgba(192,38,211,0.24)" stroke-width="1"/>
+    <rect x="774" y="58" width="116" height="20" rx="10" fill="rgba(192,38,211,0.08)" stroke="rgba(192,38,211,0.26)" stroke-width="1"/>
     <text x="832" y="71.5" text-anchor="middle" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="9.5" font-weight="600" fill="#86198f">PEAK 2,129 · MAY</text>
 
     <!-- Chart -->
@@ -146,5 +155,5 @@
     <text x="30" y="338" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="9" fill="#64748b">Auto-synced via GitHub Actions</text>
     <text x="890" y="338" text-anchor="end" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="9" fill="#64748b">Updated 2026-12-28 UTC</text>
   </g>
-  <rect x="0.5" y="0.5" width="919" height="349" rx="16" fill="none" stroke="rgba(15,23,42,0.13)" stroke-width="1"/>
+  <rect x="0.5" y="0.5" width="919" height="349" rx="16" fill="none" stroke="rgba(15,23,42,0.14)" stroke-width="1"/>
 </svg>

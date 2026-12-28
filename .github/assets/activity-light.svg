@@ -7,25 +7,34 @@
       <rect x="30" y="58" width="274" height="11" rx="5.5"/>
     </clipPath>
     <linearGradient id="actBg-light" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0%" stop-color="#ffffff"/>
-      <stop offset="100%" stop-color="#f8fafc"/>
+      <stop offset="0%" stop-color="#f8fcfc"/>
+      <stop offset="100%" stop-color="#f6f5fc"/>
     </linearGradient>
   </defs>
 
   <g clip-path="url(#actClip-light)">
     <rect x="0" y="0" width="920" height="196" fill="url(#actBg-light)"/>
+    <g transform="translate(520, -40) scale(1)" fill="none" stroke="#c026d3" stroke-opacity="0.045" stroke-width="1">
+    <path d="M-40 160 C40 90, 120 120, 180 60 C240 0, 320 40, 390 -20"/>
+    <path d="M-30 195 C55 120, 140 150, 205 88 C265 30, 345 68, 420 10"/>
+    <path d="M-20 230 C70 155, 160 182, 230 116 C295 54, 370 96, 450 38"/>
+    <path d="M10 260 C95 190, 185 210, 255 148 C320 90, 395 126, 475 70"/>
+    <path d="M85 110 C115 72, 165 62, 195 88 C222 112, 210 158, 168 172 C125 186, 60 144, 85 110 Z"/>
+    <path d="M108 116 C126 94, 158 88, 176 104 C192 118, 184 146, 158 154 C132 162, 92 136, 108 116 Z"/>
+    <path d="M128 122 C138 110, 154 108, 164 116 C172 124, 168 136, 154 140 C140 144, 120 132, 128 122 Z"/>
+  </g>
 
     <!-- Languages Panel -->
     <text x="30" y="38" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="10.5" font-weight="600" letter-spacing="0.10em" fill="#475569">TOP PUBLIC LANGUAGES</text>
     <text x="304" y="38" text-anchor="end" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="9.5" fill="#64748b">39 own repos</text>
     <rect x="30" y="58" width="274" height="11" rx="5.5" fill="#e2e8f0"/>
     <g clip-path="url(#barClip-light)">
-      <rect x="30.0" y="58" width="202.4" height="11" fill="#3178c6" stroke="#ffffff" stroke-width="1.2"/>
-<rect x="232.4" y="58" width="21.1" height="11" fill="#f1e05a" stroke="#ffffff" stroke-width="1.2"/>
-<rect x="253.5" y="58" width="19.5" height="11" fill="#a855f7" stroke="#ffffff" stroke-width="1.2"/>
-<rect x="272.9" y="58" width="18.1" height="11" fill="#7c83b8" stroke="#ffffff" stroke-width="1.2"/>
-<rect x="291.1" y="58" width="6.7" height="11" fill="#34d399" stroke="#ffffff" stroke-width="1.2"/>
-<rect x="297.7" y="58" width="6.3" height="11" fill="#64748b" stroke="#ffffff" stroke-width="1.2"/>
+      <rect x="30.0" y="58" width="202.4" height="11" fill="#3178c6" stroke="#f8fcfc" stroke-width="1.2"/>
+<rect x="232.4" y="58" width="21.1" height="11" fill="#f1e05a" stroke="#f8fcfc" stroke-width="1.2"/>
+<rect x="253.5" y="58" width="19.5" height="11" fill="#a855f7" stroke="#f8fcfc" stroke-width="1.2"/>
+<rect x="272.9" y="58" width="18.1" height="11" fill="#7c83b8" stroke="#f8fcfc" stroke-width="1.2"/>
+<rect x="291.1" y="58" width="6.7" height="11" fill="#34d399" stroke="#f8fcfc" stroke-width="1.2"/>
+<rect x="297.7" y="58" width="6.3" height="11" fill="#64748b" stroke="#f8fcfc" stroke-width="1.2"/>
     </g>
     <circle cx="34.5" cy="92.5" r="4.2" fill="#3178c6"/>
       <text x="44" y="96" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', 'Helvetica Neue', sans-serif" font-size="11.2" font-weight="600" fill="#0f172a">TypeScript</text>
@@ -190,7 +199,7 @@
 <rect x="528.0" y="118.0" width="8" height="8" rx="2.1" fill="#bae6fd"><title>2026-05-01: 26 contributions</title></rect>
 <rect x="528.0" y="128.0" width="8" height="8" rx="2.1" fill="#bae6fd"><title>2026-05-02: 14 contributions</title></rect>
 <rect x="538.0" y="68.0" width="8" height="8" rx="2.1" fill="#38bdf8"><title>2026-05-03: 64 contributions</title></rect>
-<rect x="538.0" y="78.0" width="8" height="8" rx="2.1" fill="#a21caf"><title>2026-05-04: 118 contributions</title></rect>
+<rect x="538.0" y="78.0" width="8" height="8" rx="2.1" fill="#c026d3"><title>2026-05-04: 118 contributions</title></rect>
 <rect x="538.0" y="88.0" width="8" height="8" rx="2.1" fill="#38bdf8"><title>2026-05-05: 59 contributions</title></rect>
 <rect x="538.0" y="98.0" width="8" height="8" rx="2.1" fill="#0284c7"><title>2026-05-06: 98 contributions</title></rect>
 <rect x="538.0" y="108.0" width="8" height="8" rx="2.1" fill="#0284c7"><title>2026-05-07: 93 contributions</title></rect>
@@ -200,7 +209,7 @@
 <rect x="548.0" y="78.0" width="8" height="8" rx="2.1" fill="#38bdf8"><title>2026-05-11: 51 contributions</title></rect>
 <rect x="548.0" y="88.0" width="8" height="8" rx="2.1" fill="#0284c7"><title>2026-05-12: 84 contributions</title></rect>
 <rect x="548.0" y="98.0" width="8" height="8" rx="2.1" fill="#bae6fd"><title>2026-05-13: 33 contributions</title></rect>
-<rect x="548.0" y="108.0" width="8" height="8" rx="2.1" fill="#a21caf"><title>2026-05-14: 153 contributions</title></rect>
+<rect x="548.0" y="108.0" width="8" height="8" rx="2.1" fill="#c026d3"><title>2026-05-14: 153 contributions</title></rect>
 <rect x="548.0" y="118.0" width="8" height="8" rx="2.1" fill="#38bdf8"><title>2026-05-15: 67 contributions</title></rect>
 <rect x="548.0" y="128.0" width="8" height="8" rx="2.1" fill="#bae6fd"><title>2026-05-16: 16 contributions</title></rect>
 <rect x="558.0" y="68.0" width="8" height="8" rx="2.1" fill="#bae6fd"><title>2026-05-17: 11 contributions</title></rect>
@@ -208,11 +217,11 @@
 <rect x="558.0" y="88.0" width="8" height="8" rx="2.1" fill="#bae6fd"><title>2026-05-19: 8 contributions</title></rect>
 <rect x="558.0" y="98.0" width="8" height="8" rx="2.1" fill="#bae6fd"><title>2026-05-20: 3 contributions</title></rect>
 <rect x="558.0" y="108.0" width="8" height="8" rx="2.1" fill="#38bdf8"><title>2026-05-21: 51 contributions</title></rect>
-<rect x="558.0" y="118.0" width="8" height="8" rx="2.1" fill="#a21caf"><title>2026-05-22: 338 contributions</title></rect>
+<rect x="558.0" y="118.0" width="8" height="8" rx="2.1" fill="#c026d3"><title>2026-05-22: 338 contributions</title></rect>
 <rect x="558.0" y="128.0" width="8" height="8" rx="2.1" fill="#bae6fd"><title>2026-05-23: 15 contributions</title></rect>
-<rect x="568.0" y="68.0" width="8" height="8" rx="2.1" fill="#a21caf"><title>2026-05-24: 121 contributions</title></rect>
-<rect x="568.0" y="78.0" width="8" height="8" rx="2.1" fill="#a21caf"><title>2026-05-25: 295 contributions</title></rect>
-<rect x="568.0" y="88.0" width="8" height="8" rx="2.1" fill="#a21caf"><title>2026-05-26: 148 contributions</title></rect>
+<rect x="568.0" y="68.0" width="8" height="8" rx="2.1" fill="#c026d3"><title>2026-05-24: 121 contributions</title></rect>
+<rect x="568.0" y="78.0" width="8" height="8" rx="2.1" fill="#c026d3"><title>2026-05-25: 295 contributions</title></rect>
+<rect x="568.0" y="88.0" width="8" height="8" rx="2.1" fill="#c026d3"><title>2026-05-26: 148 contributions</title></rect>
 <rect x="568.0" y="98.0" width="8" height="8" rx="2.1" fill="#38bdf8"><title>2026-05-27: 41 contributions</title></rect>
 <rect x="568.0" y="108.0" width="8" height="8" rx="2.1" fill="#38bdf8"><title>2026-05-28: 62 contributions</title></rect>
 <rect x="568.0" y="118.0" width="8" height="8" rx="2.1" fill="#38bdf8"><title>2026-05-29: 41 contributions</title></rect>
@@ -414,7 +423,7 @@
 <rect x="848.0" y="118.0" width="8" height="8" rx="2.1" fill="#38bdf8"><title>2026-12-11: 59 contributions</title></rect>
 <rect x="848.0" y="128.0" width="8" height="8" rx="2.1" fill="#38bdf8"><title>2026-12-12: 45 contributions</title></rect>
 <rect x="858.0" y="68.0" width="8" height="8" rx="2.1" fill="#38bdf8"><title>2026-12-13: 67 contributions</title></rect>
-<rect x="858.0" y="78.0" width="8" height="8" rx="2.1" fill="#a21caf"><title>2026-12-14: 125 contributions</title></rect>
+<rect x="858.0" y="78.0" width="8" height="8" rx="2.1" fill="#c026d3"><title>2026-12-14: 125 contributions</title></rect>
 <rect x="858.0" y="88.0" width="8" height="8" rx="2.1" fill="#38bdf8"><title>2026-12-15: 52 contributions</title></rect>
 <rect x="858.0" y="98.0" width="8" height="8" rx="2.1" fill="#0284c7"><title>2026-12-16: 90 contributions</title></rect>
 <rect x="858.0" y="108.0" width="8" height="8" rx="2.1" fill="#38bdf8"><title>2026-12-17: 54 contributions</title></rect>
@@ -426,18 +435,18 @@
 <rect x="868.0" y="98.0" width="8" height="8" rx="2.1" fill="#bae6fd"><title>2026-12-23: 15 contributions</title></rect>
 <rect x="868.0" y="108.0" width="8" height="8" rx="2.1" fill="#bae6fd"><title>2026-12-24: 1 contribution</title></rect>
 <rect x="868.0" y="118.0" width="8" height="8" rx="2.1" fill="#bae6fd"><title>2026-12-25: 18 contributions</title></rect>
-<rect x="868.0" y="128.0" width="8" height="8" rx="2.1" fill="#a21caf"><title>2026-12-26: 139 contributions</title></rect>
-<rect x="878.0" y="68.0" width="8" height="8" rx="2.1" fill="#a21caf"><title>2026-12-27: 407 contributions</title></rect>
+<rect x="868.0" y="128.0" width="8" height="8" rx="2.1" fill="#c026d3"><title>2026-12-26: 139 contributions</title></rect>
+<rect x="878.0" y="68.0" width="8" height="8" rx="2.1" fill="#c026d3"><title>2026-12-27: 413 contributions</title></rect>
 <rect x="878.0" y="78.0" width="8" height="8" rx="2.1" fill="#edf2f7"><title>2026-12-28: 0 contributions</title></rect>
 
-    <text x="356" y="167" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="9.2" fill="#64748b">peak day: 407 contributions</text>
+    <text x="356" y="167" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="9.2" fill="#64748b">peak day: 413 contributions</text>
     <text x="799" y="167" text-anchor="end" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="9" fill="#64748b">Less</text>
     <rect x="806" y="159.5" width="8.5" height="8.5" rx="2" fill="#edf2f7"/>
 <rect x="817" y="159.5" width="8.5" height="8.5" rx="2" fill="#bae6fd"/>
 <rect x="828" y="159.5" width="8.5" height="8.5" rx="2" fill="#38bdf8"/>
 <rect x="839" y="159.5" width="8.5" height="8.5" rx="2" fill="#0284c7"/>
-<rect x="850" y="159.5" width="8.5" height="8.5" rx="2" fill="#a21caf"/>
+<rect x="850" y="159.5" width="8.5" height="8.5" rx="2" fill="#c026d3"/>
     <text x="890" y="167" text-anchor="end" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="9" fill="#64748b">More</text>
   </g>
-  <rect x="0.5" y="0.5" width="919" height="195" rx="16" fill="none" stroke="rgba(15,23,42,0.13)" stroke-width="1"/>
+  <rect x="0.5" y="0.5" width="919" height="195" rx="16" fill="none" stroke="rgba(15,23,42,0.14)" stroke-width="1"/>
 </svg>

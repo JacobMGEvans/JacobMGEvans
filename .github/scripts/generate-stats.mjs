@@ -168,6 +168,18 @@ function catmullRomPath(pts) {
   return d;
 }
 
+function topoContoursSvg(stroke, opacity, tx = 0, ty = 0, scale = 1) {
+  return `<g transform="translate(${tx}, ${ty}) scale(${scale})" fill="none" stroke="${stroke}" stroke-opacity="${opacity}" stroke-width="1">
+    <path d="M-40 160 C40 90, 120 120, 180 60 C240 0, 320 40, 390 -20"/>
+    <path d="M-30 195 C55 120, 140 150, 205 88 C265 30, 345 68, 420 10"/>
+    <path d="M-20 230 C70 155, 160 182, 230 116 C295 54, 370 96, 450 38"/>
+    <path d="M10 260 C95 190, 185 210, 255 148 C320 90, 395 126, 475 70"/>
+    <path d="M85 110 C115 72, 165 62, 195 88 C222 112, 210 158, 168 172 C125 186, 60 144, 85 110 Z"/>
+    <path d="M108 116 C126 94, 158 88, 176 104 C192 118, 184 146, 158 154 C132 162, 92 136, 108 116 Z"/>
+    <path d="M128 122 C138 110, 154 108, 164 116 C172 124, 168 136, 154 140 C140 144, 120 132, 128 122 Z"/>
+  </g>`;
+}
+
 const LANG_COLORS = {
   TypeScript: '#3178c6',
   JavaScript: '#f1e05a',
@@ -374,46 +386,52 @@ function renderStatsCard(data, mode) {
   const isDark = mode === 'dark';
   const t = isDark
     ? {
-        bg: '#080d16',
-        bg2: '#0c1322',
-        border: 'rgba(148,163,184,0.20)',
-        divider: 'rgba(148,163,184,0.13)',
-        title: '#22d3ee',
+        bg: '#0c1614',
+        bg2: '#151626',
+        border: 'rgba(0,240,255,0.22)',
+        divider: 'rgba(148,163,184,0.14)',
+        title: '#03edf9',
         text: '#f8fafc',
         muted: '#94a3b8',
         subtle: '#64748b',
         cyan: '#00f0ff',
-        blue: '#3b82f6',
+        blue: '#03edf9',
         magenta: '#df00fe',
-        peak: '#e879f9',
-        grid: 'rgba(148,163,184,0.12)',
-        pillBg: 'rgba(223,0,254,0.13)',
-        pillBorder: 'rgba(232,121,249,0.34)',
-        pillText: '#f5d0fe',
-        dotStroke: '#080d16',
+        peak: '#fc28fb',
+        yellow: '#fef851',
+        grid: 'rgba(148,163,184,0.13)',
+        pillBg: 'rgba(252,40,251,0.14)',
+        pillBorder: 'rgba(252,40,251,0.38)',
+        pillText: '#fcd6ff',
+        dotStroke: '#0c1614',
         glow: '#00f0ff',
-        glowOpacity: '0.10',
+        glowOpacity: '0.12',
+        topoStroke: '#00f0ff',
+        topoOpacity: '0.075',
       }
     : {
-        bg: '#ffffff',
-        bg2: '#f8fafc',
-        border: 'rgba(15,23,42,0.13)',
+        bg: '#f8fcfc',
+        bg2: '#f6f5fc',
+        border: 'rgba(15,23,42,0.14)',
         divider: 'rgba(15,23,42,0.09)',
         title: '#0369a1',
         text: '#0f172a',
         muted: '#475569',
         subtle: '#64748b',
         cyan: '#0284c7',
-        blue: '#2563eb',
+        blue: '#0ea5e9',
         magenta: '#c026d3',
         peak: '#a21caf',
+        yellow: '#ca8a04',
         grid: 'rgba(15,23,42,0.08)',
         pillBg: 'rgba(192,38,211,0.08)',
-        pillBorder: 'rgba(192,38,211,0.24)',
+        pillBorder: 'rgba(192,38,211,0.26)',
         pillText: '#86198f',
         dotStroke: '#ffffff',
         glow: '#0ea5e9',
-        glowOpacity: '0.07',
+        glowOpacity: '0.08',
+        topoStroke: '#0284c7',
+        topoOpacity: '0.065',
       };
 
   const W = 920;
@@ -575,6 +593,7 @@ function renderStatsCard(data, mode) {
   <g clip-path="url(#cardClip-${mode})">
     <rect x="0" y="0" width="${W}" height="${H}" fill="url(#bgGrad-${mode})"/>
     <rect x="0" y="0" width="${W}" height="${H}" fill="url(#cornerGlow-${mode})"/>
+    ${topoContoursSvg(t.topoStroke, t.topoOpacity, -10, 10, 1.15)}
     <rect x="0" y="0" width="${W}" height="2.5" fill="url(#topBar-${mode})"/>
 
     <!-- Header -->
@@ -624,24 +643,26 @@ function renderActivityCard(data, mode) {
   const isDark = mode === 'dark';
   const t = isDark
     ? {
-        bg: '#080d16',
-        bg2: '#0c1322',
-        border: 'rgba(148,163,184,0.20)',
-        divider: 'rgba(148,163,184,0.13)',
+        bg: '#0c1614',
+        bg2: '#151626',
+        border: 'rgba(0,240,255,0.22)',
+        divider: 'rgba(148,163,184,0.14)',
         muted: '#94a3b8',
         text: '#f1f5f9',
         subtle: '#64748b',
-        track: '#111a28',
-        pillBg: 'rgba(0,240,255,0.10)',
-        pillBorder: 'rgba(34,211,238,0.30)',
+        track: '#111d24',
+        pillBg: 'rgba(3,237,249,0.10)',
+        pillBorder: 'rgba(0,240,255,0.34)',
         pillText: '#a5f3fc',
-        levels: ['#111b2a', '#0e4259', '#0a7a99', '#00cbe0', '#df46f5'],
-        gapStroke: '#080d16',
+        levels: ['#101b24', '#0d4657', '#0584a3', '#03edf9', '#fc28fb'],
+        gapStroke: '#0c1614',
+        topoStroke: '#df00fe',
+        topoOpacity: '0.06',
       }
     : {
-        bg: '#ffffff',
-        bg2: '#f8fafc',
-        border: 'rgba(15,23,42,0.13)',
+        bg: '#f8fcfc',
+        bg2: '#f6f5fc',
+        border: 'rgba(15,23,42,0.14)',
         divider: 'rgba(15,23,42,0.09)',
         muted: '#475569',
         text: '#0f172a',
@@ -650,8 +671,10 @@ function renderActivityCard(data, mode) {
         pillBg: 'rgba(2,132,199,0.08)',
         pillBorder: 'rgba(2,132,199,0.24)',
         pillText: '#0369a1',
-        levels: ['#edf2f7', '#bae6fd', '#38bdf8', '#0284c7', '#a21caf'],
-        gapStroke: '#ffffff',
+        levels: ['#edf2f7', '#bae6fd', '#38bdf8', '#0284c7', '#c026d3'],
+        gapStroke: '#f8fcfc',
+        topoStroke: '#c026d3',
+        topoOpacity: '0.045',
       };
 
   const W = 920;
@@ -779,6 +802,7 @@ function renderActivityCard(data, mode) {
 
   <g clip-path="url(#actClip-${mode})">
     <rect x="0" y="0" width="${W}" height="${H}" fill="url(#actBg-${mode})"/>
+    ${topoContoursSvg(t.topoStroke, t.topoOpacity, 520, -40, 1.0)}
 
     <!-- Languages Panel -->
     <text x="${barX}" y="38" font-family="${mono}" font-size="10.5" font-weight="600" letter-spacing="0.10em" fill="${t.muted}">TOP PUBLIC LANGUAGES</text>
@@ -847,25 +871,25 @@ function renderRepoCard(repo, mode) {
   const isDark = mode === 'dark';
   const t = isDark
     ? {
-        bg: '#080d16',
-        bg2: '#0c1322',
-        border: 'rgba(148,163,184,0.20)',
-        title: '#38bdf8',
+        bg: '#0c1614',
+        bg2: '#151626',
+        border: 'rgba(0,240,255,0.20)',
+        title: '#03edf9',
         text: '#cbd5e1',
         muted: '#94a3b8',
         subtle: '#64748b',
         cyan: '#00f0ff',
-        magenta: '#df00fe',
+        magenta: '#fc28fb',
         star: '#fef851',
         pillBg: 'rgba(0,240,255,0.09)',
-        pillBorder: 'rgba(34,211,238,0.25)',
+        pillBorder: 'rgba(3,237,249,0.28)',
         pillText: '#a5f3fc',
-        divider: 'rgba(148,163,184,0.12)',
+        divider: 'rgba(148,163,184,0.14)',
       }
     : {
-        bg: '#ffffff',
-        bg2: '#f8fafc',
-        border: 'rgba(15,23,42,0.13)',
+        bg: '#f8fcfc',
+        bg2: '#f6f5fc',
+        border: 'rgba(15,23,42,0.14)',
         title: '#0369a1',
         text: '#334155',
         muted: '#475569',

@@ -2,13 +2,13 @@
   <defs>
     <linearGradient id="lineD" x1="0%" y1="0%" x2="100%" y2="0%">
       <stop offset="0%" stop-color="#00f0ff" stop-opacity="0"/>
-      <stop offset="28%" stop-color="#00f0ff" stop-opacity="0.72"/>
-      <stop offset="50%" stop-color="#a855f7" stop-opacity="0.95"/>
-      <stop offset="72%" stop-color="#df00fe" stop-opacity="0.72"/>
+      <stop offset="28%" stop-color="#00f0ff" stop-opacity="0.55"/>
+      <stop offset="50%" stop-color="#a855f7" stop-opacity="0.85"/>
+      <stop offset="72%" stop-color="#df00fe" stop-opacity="0.55"/>
       <stop offset="100%" stop-color="#df00fe" stop-opacity="0"/>
     </linearGradient>
   </defs>
-  <line x1="24" y1="14" x2="564" y2="14" stroke="url(#lineD)" stroke-width="1.6"/>
-  <path d="M572 14 L586 14 L594 5 L600 10.5 L608 3.5 L618 14 L628 14" stroke="url(#lineD)" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
-  <line x1="636" y1="14" x2="1176" y2="14" stroke="url(#lineD)" stroke-width="1.6"/>
+  <line x1="24" y1="14" x2="564" y2="14" stroke="url(#lineD)" stroke-width="1.25"/>
+  <path d="M572 14 L586 14 L594 6 L600 11 L608 4 L618 14 L628 14" stroke="url(#lineD)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <line x1="636" y1="14" x2="1176" y2="14" stroke="url(#lineD)" stroke-width="1.25"/>
 </svg>
