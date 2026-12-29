@@ -3,27 +3,13 @@ import { useEffect, useState, useRef, useCallback } from 'react';
 import * as maplibregl from 'maplibre-gl';
 import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url';
 import 'maplibre-gl/dist/maplibre-gl.css';
+import { DISABLE_PRESENCE, type UserLocation } from '../lib/presence';
+
+export { DISABLE_PRESENCE, type UserLocation };
 
 if (typeof window !== 'undefined') {
   maplibregl.setWorkerUrl(workerUrl);
 }
-
-// Single source of truth for presence integration mode.
-// Flip to `false` to re-enable the live WebSocket / Durable Object stream.
-export const DISABLE_PRESENCE = true;
-
-export type UserLocation = {
-  id: string;
-  lat: number;
-  lng: number;
-  name?: string;
-  status?: string;
-  affiliation?: string;
-  lastSeen?: string;
-  ping?: number;
-  networkType?: string;
-  sector?: string;
-};
 
 type MapWindowProps = {
   onUserHover: (user: UserLocation | null) => void;

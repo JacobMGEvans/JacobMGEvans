@@ -1,10 +1,9 @@
 import type React from 'react';
-import { useState, useEffect, useRef, useCallback } from 'react';
-import MapWindow, {
-  DISABLE_PRESENCE,
-  type UserLocation,
-} from './MapWindow';
+import { useState, useEffect, useRef, useCallback, lazy, Suspense } from 'react';
+import { DISABLE_PRESENCE, type UserLocation } from '../lib/presence';
 import { DetailsPanel, getPingMeta } from './DetailsPanel';
+
+const MapWindow = lazy(() => import('./MapWindow'));
 
 const prefersReducedMotion = () =>
   typeof window !== 'undefined' &&
@@ -269,10 +268,24 @@ const Overlay: React.FC = () => {
 
             {/* Map viewport */}
             <div className="relative flex-1 min-h-0">
-              <MapWindow
-                onUserHover={handleUserHover}
-                onLocationsChange={handleLocationsChange}
-              />
+              <Suspense
+                fallback={
+                  <div
+                    className="absolute inset-0 flex flex-col items-center justify-center text-[#00f0ff] font-mono"
+                    style={{ backgroundColor: 'rgba(6, 13, 14, 0.9)' }}
+                  >
+                    <div className="w-10 h-10 border-2 border-t-[#00f0ff] border-r-[#df00fe] border-b-[#fef851] border-l-transparent rounded-full animate-spin mb-3" />
+                    <div className="text-[11px] uppercase tracking-[0.2em]">
+                      Loading Map Module
+                    </div>
+                  </div>
+                }
+              >
+                <MapWindow
+                  onUserHover={handleUserHover}
+                  onLocationsChange={handleLocationsChange}
+                />
+              </Suspense>
             </div>
           </section>
 

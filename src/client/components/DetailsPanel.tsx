@@ -1,6 +1,6 @@
 import type React from 'react';
 import { useState, useEffect, useMemo } from 'react';
-import type { UserLocation } from './MapWindow';
+import type { UserLocation } from '../lib/presence';
 
 export type DetailsPanelProps = {
   user: UserLocation | null;
