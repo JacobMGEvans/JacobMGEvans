@@ -13,11 +13,14 @@
     "jsx": "react-jsx",
     "strict": true,
     "noUnusedLocals": true,
-    "types": [
-      "vite/client",
-      "@cloudflare/workers-types",
-      "@hono/react-renderer"
-    ]
+    "types": ["vite/client", "@hono/react-renderer"]
   },
-  "include": ["src", "components", "src/utils", "src/types", "alchemy.run.ts"]
+  "include": [
+    "src",
+    "components",
+    "src/utils",
+    "src/types",
+    "cloudflare.config.ts",
+    ".cloudflare/types"
+  ]
 }

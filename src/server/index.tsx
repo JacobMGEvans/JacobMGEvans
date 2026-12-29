@@ -1,12 +1,11 @@
 import { Hono } from 'hono';
-import type { website } from '../../alchemy.run';
 import { renderer } from './renderer';
 import type { BlogPost } from '../utils/rss';
 import { fetchBlogPosts } from '../utils/rss';
 import HomePage from '../client/pages/HomePage';
 import BlogPage from '../client/pages/BlogPage';
 
-const app = new Hono<{ Bindings: typeof website.bindings }>();
+const app = new Hono<{ Bindings: Env }>();
 
 app.use('*', renderer);
 

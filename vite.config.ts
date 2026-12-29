@@ -1,28 +1,23 @@
-import fs from 'node:fs';
-import path from 'node:path';
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
 import { cloudflare } from '@cloudflare/vite-plugin';
-import alchemy from 'alchemy/cloudflare/vite';
 
 const buildId = Date.now().toString(36);
-const alchemyConfigPath = path.resolve('.alchemy/local/wrangler.jsonc');
-const cloudflarePlugin = fs.existsSync(alchemyConfigPath)
-  ? alchemy()
-  : cloudflare({ configPath: path.resolve('wrangler.jsonc') });
 
 export default defineConfig({
-  plugins: [tailwindcss(), react(), cloudflarePlugin],
+  plugins: [tailwindcss(), react(), cloudflare()],
   define: {
     __BUILD_ID__: JSON.stringify(buildId),
   },
   environments: {
     client: {
       build: {
-        outDir: 'dist/client',
         cssCodeSplit: false,
         manifest: true,
+        // MapLibre GL (~1 MB) and its worker are lazy-loaded only when the Cyber HUD opens;
+        // initial index.js stays ~242 kB (~75 kB gzip).
+        chunkSizeWarningLimit: 1100,
         rolldownOptions: {
           input: 'src/client/index.tsx',
           output: {

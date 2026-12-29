@@ -1,3 +1,6 @@
+# Cloudflare CLI / Vite plugin cache & generated types
+.cloudflare/
+
 #Wrangler cache
 .wrangler*
 
