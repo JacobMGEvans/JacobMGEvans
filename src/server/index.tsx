@@ -4,6 +4,7 @@ import type { BlogPost } from '../utils/rss';
 import { fetchBlogPosts } from '../utils/rss';
 import HomePage from '../client/pages/HomePage';
 import BlogPage from '../client/pages/BlogPage';
+export { PresenceDO } from './durable-objects/presence';
 
 const app = new Hono<{ Bindings: Env }>();
 
