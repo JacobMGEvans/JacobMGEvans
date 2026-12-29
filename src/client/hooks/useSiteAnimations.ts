@@ -1,153 +1,264 @@
-export default async function runSiteAnimations() {
-  //! Need a better way to handle this, maybe a hook?
-  const { animate, stagger } = await import('animejs');
-  const addCyberElements = () => {
-    document.querySelectorAll('.content-section').forEach((section) => {
+type AnimeModule = typeof import('animejs');
+
+type ControllableAnimation = {
+  pause?: () => unknown;
+  revert?: () => unknown;
+};
+
+export function prefersReducedMotion(): boolean {
+  return (
+    typeof window !== 'undefined' &&
+    window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  );
+}
+
+function revealAllImmediately() {
+  document
+    .querySelectorAll<HTMLElement>('.reveal-on-scroll, .animate-fade-in')
+    .forEach((el) => {
+      el.classList.add('is-revealed');
+      el.style.opacity = '1';
+      el.style.transform = 'none';
+    });
+}
+
+function ensureGridOverlays() {
+  document.querySelectorAll('.content-section').forEach((section) => {
+    if (!section.querySelector(':scope > .grid-overlay')) {
       const gridOverlay = document.createElement('div');
       gridOverlay.classList.add('grid-overlay');
       section.appendChild(gridOverlay);
-    });
-  };
-  addCyberElements();
+    }
+  });
+}
 
-  animate('#hero-title', {
-    opacity: [0, 1],
-    translateY: [50, 0],
-    easing: 'easeOutExpo',
-    duration: 1200,
-    delay: 300,
-  });
-  animate('#hero-subtitle', {
-    opacity: [0, 1],
-    translateY: [30, 0],
-    easing: 'easeOutExpo',
-    duration: 1200,
-    delay: 600,
-  });
-  animate('#hero-badges .tech-badge', {
-    opacity: [0, 1],
-    translateY: [20, 0],
-    delay: stagger(100, { start: 900 }),
-    easing: 'easeOutExpo',
-    duration: 800,
-  });
+export function initSharedEffects(anime: AnimeModule): () => void {
+  const { animate, steps } = anime;
+  const reducedMotion = prefersReducedMotion();
+  const cleanups: Array<() => void> = [];
+  const runningAnimations: ControllableAnimation[] = [];
 
-  document.querySelectorAll<HTMLElement>('.cyber-glitch').forEach((el) => {
-    el.addEventListener('mouseover', () => {
-      animate(el, {
-        skewX: [0, -5, 5, 0],
-        translateX: [0, -5, 5, 0],
-        color: [
-          { value: '#00F0FF', duration: 100 },
-          { value: '#DF00FE', duration: 100, delay: 100 },
-          { value: '#39FF14', duration: 100, delay: 200 },
-          { value: '#FFFFFF', duration: 100, delay: 300 },
-        ],
-        easing: 'steps(1)',
-        duration: 500,
-        loop: 2,
-      });
-    });
-  });
+  document.documentElement.dataset.animReady = '1';
+  ensureGridOverlays();
 
-  const observer = new IntersectionObserver(
-    (entries, obs) => {
-      entries.forEach((entry) => {
-        if (entry.isIntersecting && entry.target instanceof HTMLElement) {
-          animate(entry.target, {
-            opacity: [0, 1],
-            translateY: [20, 0],
-            easing: 'easeOutExpo',
-            duration: 800,
-          });
-          obs.unobserve(entry.target);
-        }
-      });
-    },
-    { threshold: 0.1 }
+  if (reducedMotion) {
+    revealAllImmediately();
+    const tracks = document.querySelector<HTMLElement>('.wolf-tracks');
+    if (tracks) tracks.style.opacity = '0.12';
+    return () => {};
+  }
+
+  // Reveal-on-scroll and fade-in observer
+  const revealTargets = document.querySelectorAll<HTMLElement>(
+    '.reveal-on-scroll, .animate-fade-in'
   );
-  document
-    .querySelectorAll<HTMLElement>('.animate-fade-in')
-    .forEach((el) => observer.observe(el));
+  if (revealTargets.length > 0 && 'IntersectionObserver' in window) {
+    const observer = new IntersectionObserver(
+      (entries, obs) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting && entry.target instanceof HTMLElement) {
+            const el = entry.target;
+            el.classList.add('is-revealed');
 
-  const handleScroll = () => {
-    const scrollY = window.scrollY;
-    const mountains = document.querySelector('.parallax-mountains');
-    if (mountains instanceof HTMLElement) {
-      mountains.style.transform = `translateY(${scrollY * 0.1}px)`;
-      mountains.style.opacity = String(
-        Math.max(0.1, Math.min(0.4, 0.1 + scrollY * 0.0005))
-      );
-    }
-    const scanlines = document.querySelector('.scanlines');
-    if (scanlines instanceof HTMLElement) {
-      scanlines.style.opacity = String(
-        Math.max(0.05, Math.min(0.2, 0.05 + scrollY * 0.0002))
-      );
-    }
-  };
-  window.addEventListener('scroll', handleScroll);
+            if (el.classList.contains('animate-fade-in')) {
+              const anim = animate(el, {
+                opacity: [0, 1],
+                translateY: [20, 0],
+                ease: 'outExpo',
+                duration: 750,
+              });
+              runningAnimations.push(anim);
+            }
 
-  const tracks = document.querySelector('.wolf-tracks');
-  if (tracks instanceof HTMLElement) {
-    animate(tracks, {
-      opacity: [0, 0.15],
-      easing: 'easeInOutQuad',
-      duration: 3000,
-      complete: () => {
-        animate(tracks, {
-          opacity: [0.15, 0.05, 0.15],
-          easing: 'easeInOutSine',
-          duration: 8000,
-          loop: true,
+            obs.unobserve(el);
+          }
         });
       },
+      { threshold: 0.1, rootMargin: '0px 0px -32px 0px' }
+    );
+
+    revealTargets.forEach((el) => observer.observe(el));
+    cleanups.push(() => observer.disconnect());
+  } else {
+    revealAllImmediately();
+  }
+
+  // Passive scroll listener throttled with requestAnimationFrame
+  const mountains = document.querySelector<HTMLElement>('.parallax-mountains');
+  const scanlines = document.querySelector<HTMLElement>('.scanlines');
+
+  if (mountains || scanlines) {
+    let rafId: number | null = null;
+
+    const applyParallax = () => {
+      rafId = null;
+      const scrollY = window.scrollY;
+      if (mountains) {
+        const offsetY = Math.min(scrollY * 0.12, 180);
+        mountains.style.transform = `translate3d(0, ${offsetY}px, 0)`;
+        mountains.style.opacity = String(
+          Math.max(0.14, Math.min(0.42, 0.18 + scrollY * 0.00035))
+        );
+      }
+      if (scanlines) {
+        scanlines.style.opacity = String(
+          Math.max(0.06, Math.min(0.18, 0.08 + scrollY * 0.00015))
+        );
+      }
+    };
+
+    const onScroll = () => {
+      if (rafId === null) {
+        rafId = window.requestAnimationFrame(applyParallax);
+      }
+    };
+
+    window.addEventListener('scroll', onScroll, { passive: true });
+    applyParallax();
+
+    cleanups.push(() => {
+      window.removeEventListener('scroll', onScroll);
+      if (rafId !== null) {
+        window.cancelAnimationFrame(rafId);
+      }
     });
   }
 
-  animate('.glow-animate', {
-    boxShadow: [
-      '0 0 0px rgba(0, 240, 255, 0.3), 0 0 0px rgba(223, 0, 254, 0.3)',
-      '0 0 20px rgba(0, 240, 255, 0.7), 0 0 40px rgba(223, 0, 254, 0.4)',
-    ],
-    direction: 'alternate',
-    loop: true,
-    easing: 'easeInOutSine',
-    duration: 2000,
-  });
-  animate('.drop-shadow-glow', {
-    textShadow: [
-      '0 0 5px rgba(0, 240, 255, 0.5), 0 0 10px rgba(223, 0, 254, 0.3)',
-      '0 0 20px rgba(0, 240, 255, 0.8), 0 0 30px rgba(223, 0, 254, 0.5)',
-    ],
-    direction: 'alternate',
-    loop: true,
-    easing: 'easeInOutSine',
-    duration: 2000,
+  // Subtle hover glitch on .cyber-glitch elements (animejs v5 syntax)
+  document.querySelectorAll<HTMLElement>('.cyber-glitch').forEach((el) => {
+    const onEnter = () => {
+      const anim = animate(el, {
+        skewX: [0, -4, 4, 0],
+        translateX: [0, -4, 4, 0],
+        color: [
+          { to: '#00F0FF', duration: 90 },
+          { to: '#DF00FE', duration: 90 },
+          { to: '#39FF14', duration: 90 },
+          { to: '#FFFFFF', duration: 90 },
+        ],
+        ease: steps(1),
+        duration: 420,
+      });
+      runningAnimations.push(anim);
+    };
+
+    el.addEventListener('mouseenter', onEnter);
+    cleanups.push(() => el.removeEventListener('mouseenter', onEnter));
   });
 
-  document
-    .querySelectorAll<HTMLElement>('.tech-badge, .cyber-element')
-    .forEach((el) => {
-      setInterval(() => {
-        if (Math.random() > 0.9) {
-          el.style.opacity = '0.7';
-          setTimeout(() => {
-            el.style.opacity = '1';
-          }, 100);
-        }
-      }, 2000);
+  // Ambient wolf-tracks breathing fade
+  const tracks = document.querySelector<HTMLElement>('.wolf-tracks');
+  if (tracks) {
+    const intro = animate(tracks, {
+      opacity: [0, 0.14],
+      ease: 'inOutQuad',
+      duration: 2400,
+      onComplete: () => {
+        const loopAnim = animate(tracks, {
+          opacity: [0.14, 0.06],
+          ease: 'inOutSine',
+          duration: 6000,
+          alternate: true,
+          loop: true,
+        });
+        runningAnimations.push(loopAnim);
+      },
     });
+    runningAnimations.push(intro);
+  }
 
-  document.querySelectorAll<HTMLHeadingElement>('h2').forEach((header) => {
-    const text = header.textContent?.toLowerCase() || '';
-    if (
-      text.includes('oss & community') ||
-      text.includes('oss contributions')
-    ) {
-      header.id = 'oss';
-    } else if (text.includes('blog')) {
-      header.id = 'blog';
-    }
-  });
+  // Ambient cyan/magenta glow loops
+  if (document.querySelector('.glow-animate')) {
+    runningAnimations.push(
+      animate('.glow-animate', {
+        boxShadow: [
+          '0 0 0px rgba(0, 240, 255, 0.25), 0 0 0px rgba(223, 0, 254, 0.25)',
+          '0 0 18px rgba(0, 240, 255, 0.6), 0 0 36px rgba(223, 0, 254, 0.35)',
+        ],
+        alternate: true,
+        loop: true,
+        ease: 'inOutSine',
+        duration: 2400,
+      })
+    );
+  }
+
+  if (document.querySelector('.drop-shadow-glow')) {
+    runningAnimations.push(
+      animate('.drop-shadow-glow', {
+        textShadow: [
+          '0 0 5px rgba(0, 240, 255, 0.45), 0 0 10px rgba(223, 0, 254, 0.25)',
+          '0 0 18px rgba(0, 240, 255, 0.75), 0 0 28px rgba(223, 0, 254, 0.45)',
+        ],
+        alternate: true,
+        loop: true,
+        ease: 'inOutSine',
+        duration: 2400,
+      })
+    );
+  }
+
+  return () => {
+    runningAnimations.forEach((anim) => {
+      anim.pause?.();
+      anim.revert?.();
+    });
+    cleanups.forEach((fn) => fn());
+  };
+}
+
+export default async function runSiteAnimations(): Promise<() => void> {
+  document.documentElement.dataset.animReady = '1';
+
+  const anime = await import('animejs');
+  const cleanupShared = initSharedEffects(anime);
+
+  if (prefersReducedMotion()) {
+    return cleanupShared;
+  }
+
+  const { animate, stagger } = anime;
+  const heroAnimations: ControllableAnimation[] = [];
+
+  // Keep hero text visible on frame 0 (no LCP/FOIT flash) with a subtle entrance rise
+  if (document.querySelector('#hero-title')) {
+    heroAnimations.push(
+      animate('#hero-title', {
+        translateY: [14, 0],
+        ease: 'outExpo',
+        duration: 700,
+      })
+    );
+  }
+
+  if (document.querySelector('#hero-subtitle')) {
+    heroAnimations.push(
+      animate('#hero-subtitle', {
+        translateY: [10, 0],
+        ease: 'outExpo',
+        duration: 650,
+        delay: 75,
+      })
+    );
+  }
+
+  const badges = document.querySelectorAll('#hero-badges .cyber-badge, #hero-badges .tech-badge');
+  if (badges.length > 0) {
+    heroAnimations.push(
+      animate(badges, {
+        translateY: [8, 0],
+        delay: stagger(40, { start: 110 }),
+        ease: 'outExpo',
+        duration: 500,
+      })
+    );
+  }
+
+  return () => {
+    heroAnimations.forEach((anim) => {
+      anim.pause?.();
+      anim.revert?.();
+    });
+    cleanupShared();
+  };
 }

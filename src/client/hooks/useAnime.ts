@@ -1,32 +1,34 @@
+import type React from 'react';
 import { useEffect, useRef } from 'react';
+import type { Scope } from 'animejs';
 
 /**
- * A hook that uses anime.js v4's scope functionality
- * @param rootRef - Reference to the root element
- * @param setupFn - Function to set up animations within the scope
- * @param dependencies - Dependencies array to control when animation runs
+ * Hook that wraps anime.js v5 `createScope` with automatic cleanup and
+ * `prefers-reduced-motion` awareness.
  */
 export function useAnimeScope(
-  rootRef: React.RefObject<HTMLElement>,
-  setupFn: (scope: any) => void,
-  dependencies: any[] = []
+  rootRef: React.RefObject<HTMLElement | null>,
+  setupFn: (scope?: Scope) => void,
+  dependencies: React.DependencyList = []
 ) {
-  const scopeRef = useRef<any>(null);
+  const scopeRef = useRef<Scope | null>(null);
 
   useEffect(() => {
     if (typeof window === 'undefined' || !rootRef.current) return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
-    //! Need a better way to handle this, maybe a hook?
+    let cancelled = false;
+    const root = rootRef.current;
+
     import('animejs').then(({ createScope }) => {
-      if (!rootRef.current) return;
-
-      scopeRef.current = createScope({ root: rootRef }).add(setupFn);
+      if (cancelled || !rootRef.current || rootRef.current !== root) return;
+      scopeRef.current = createScope({ root }).add(setupFn);
     });
 
     return () => {
-      if (scopeRef.current && scopeRef.current.revert) {
-        scopeRef.current.revert();
-      }
+      cancelled = true;
+      scopeRef.current?.revert();
+      scopeRef.current = null;
     };
   }, dependencies);
 
