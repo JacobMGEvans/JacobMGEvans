@@ -1,56 +1,124 @@
 import {
-  flex,
-  footerStyle,
-  paragraph,
-  socialIcon,
-} from '../../../css-utilities';
+  DevToIcon,
+  GitHubIcon,
+  LinkedInIcon,
+  TwitchIcon,
+  XIcon,
+} from './icons';
+
+const quickLinks = [
+  { label: 'About', href: '/#about' },
+  { label: 'Telemetry', href: '/#telemetry' },
+  { label: 'Open Source', href: '/#oss' },
+  { label: 'Blog', href: '/blog' },
+  { label: 'Outdoor', href: '/#outdoor' },
+];
+
+const socialLinks = [
+  {
+    label: 'GitHub',
+    href: 'https://github.com/JacobMGEvans',
+    Icon: GitHubIcon,
+  },
+  {
+    label: 'X',
+    href: 'https://x.com/JacobMGEvans',
+    Icon: XIcon,
+  },
+  {
+    label: 'LinkedIn',
+    href: 'https://www.linkedin.com/in/jacob-m-g-evans',
+    Icon: LinkedInIcon,
+  },
+  {
+    label: 'Twitch',
+    href: 'https://twitch.tv/jacobmgevans',
+    Icon: TwitchIcon,
+  },
+  {
+    label: 'DEV.to',
+    href: 'https://dev.to/jacobmgevans',
+    Icon: DevToIcon,
+  },
+];
 
 export function Footer() {
   const currentYear = new Date().getFullYear();
+
   return (
-    <footer className={footerStyle()}>
-      <div className="container mx-auto">
-        <div
-          className={flex('col', 'md:flex-row justify-between items-center')}
-        >
-          <div className="mb-6 md:mb-0">
-            <div className={flex('row', 'items-center gap-2')}>
-              <span className="text-xl font-heading font-bold">
+    <footer className="relative mt-20 bg-[#060d0e]/85 backdrop-blur-md text-slate-300">
+      {/* Top cyan-to-magenta gradient hairline */}
+      <div
+        aria-hidden="true"
+        className="h-px w-full bg-gradient-to-r from-transparent via-mountain-blue/60 to-cyber-pink/55"
+      />
+
+      <div className="max-w-6xl mx-auto px-6 py-12">
+        <div className="flex flex-col gap-10 lg:flex-row lg:items-center lg:justify-between">
+          {/* Brand identity */}
+          <div className="flex items-center gap-3.5">
+            <img
+              src="/wolf-emblem.webp"
+              alt=""
+              aria-hidden="true"
+              width={32}
+              height={32}
+              className="h-8 w-8 rounded-lg border border-mountain-blue/35 object-cover shadow-[0_0_12px_rgba(0,240,255,0.2)] shrink-0"
+            />
+            <div>
+              <a
+                href="/"
+                className="font-heading text-base font-bold tracking-wide text-white hover:text-mountain-blue transition-colors"
+              >
                 Jacob M.G. Evans
-              </span>
+              </a>
+              <p className="text-xs sm:text-sm text-slate-400 font-body mt-0.5">
+                Principal Engineer · Cloudflare Workers · USAF Veteran
+              </p>
             </div>
-            <p className={paragraph('small')}>
-              FullStack Engineer, OSS Contributor, Veteran & Outdoor Enthusiast
-            </p>
           </div>
 
-          <div className={flex('row', 'gap-6')}>
-            <a
-              href="https://www.linkedin.com/in/jacob-m-g-evans"
-              aria-label="LinkedIn"
-              className={socialIcon()}
-            >
-              <i className="fab fa-linkedin text-2xl"></i>
-            </a>
-            <a
-              href="https://twitter.com/JacobMGEvans"
-              aria-label="Twitter"
-              className={socialIcon()}
-            >
-              <i className="fab fa-twitter text-2xl"></i>
-            </a>
-            <a
-              href="https://github.com/JacobMGEvans"
-              aria-label="GitHub"
-              className={socialIcon()}
-            >
-              <i className="fab fa-github text-2xl"></i>
-            </a>
+          {/* Quick links */}
+          <nav
+            aria-label="Footer navigation"
+            className="flex flex-wrap lg:flex-nowrap items-center gap-x-5 gap-y-2.5 shrink-0"
+          >
+            {quickLinks.map((item) => (
+              <a
+                key={item.href}
+                href={item.href}
+                className="whitespace-nowrap text-xs sm:text-sm font-sans font-semibold uppercase tracking-[0.12em] text-slate-300 hover:text-mountain-blue transition-colors"
+              >
+                {item.label}
+              </a>
+            ))}
+          </nav>
+
+          {/* Social links */}
+          <div className="flex items-center gap-2.5">
+            {socialLinks.map(({ label, href, Icon }) => (
+              <a
+                key={label}
+                href={href}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={label}
+                className="h-9 w-9 inline-flex items-center justify-center rounded-lg border border-white/10 bg-white/[0.03] text-slate-300 hover:border-mountain-blue/50 hover:text-mountain-blue hover:bg-mountain-blue/10 hover:shadow-[0_0_14px_rgba(0,240,255,0.22)] transition-all duration-200"
+              >
+                <Icon className="w-4 h-4" />
+              </a>
+            ))}
           </div>
         </div>
 
-        <div className="mt-8 pt-8 border-t border-gray-800 text-center">
-          <p>&copy; {currentYear} Jacob M.G. Evans. All rights reserved.</p>
+        <div className="mt-10 pt-6 border-t border-white/[0.08] flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-400 font-body">
+          <p>
+            &copy; {currentYear} Jacob M.G. Evans · Built with Hono, React, Vite
+            &amp; Cloudflare Workers
+          </p>
+          <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-mountain-blue/70">
+            PNW // 47.6°N
+          </p>
         </div>
       </div>
     </footer>
