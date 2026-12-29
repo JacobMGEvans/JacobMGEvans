@@ -5,36 +5,34 @@
   "type": "module",
   "scripts": {
     "dev": "alchemy dev",
-    "build": "vite build --outDir dist && vite build --ssr --outDir dist-server",
+    "build": "vite build",
+    "typecheck": "tsc --noEmit",
     "preview": "alchemy preview",
     "deploy": "alchemy deploy",
     "scan": "bun run dev & npx react-scan@latest localhost:3000",
     "manage": "bunx npm-check-updates"
   },
   "dependencies": {
-    "@cloudflare/workers-types": "^4.20251014.0",
-    "@fortawesome/react-fontawesome": "^0.2.6",
+    "@cloudflare/workers-types": "^5.20261225.1",
     "@hono/react-renderer": "^1.0.1",
-    "alchemy": "^0.76.1",
-    "animejs": "^4.2.2",
-    "hono": "^4.10.1",
-    "maplibre-gl": "^5.9.0",
-    "postcss": "^8.5.6",
-    "react": "^19.2.0",
-    "react-dom": "^19.2.0",
-    "tailwindcss": "^4.1.15",
-    "tailwindcss-animate": "^1.0.7"
+    "alchemy": "^0.94.0",
+    "animejs": "^5.1.0",
+    "hono": "^5.0.6",
+    "maplibre-gl": "^6.23.1",
+    "postcss": "^8.5.35",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "tailwindcss": "^4.3.5"
   },
   "devDependencies": {
-    "@cloudflare/vite-plugin": "^1.13.14",
-    "@tailwindcss/cli": "^4.1.15",
-    "@tailwindcss/postcss": "^4.1.15",
-    "@tailwindcss/vite": "^4.1.15",
-    "@types/react": "^19.2.2",
-    "@types/react-dom": "^19.2.2",
-    "@vitejs/plugin-react": "^4.3.4",
-    "typescript": "^5.9.3",
-    "vite": "^6.4.1",
-    "wrangler": "^4.44.0"
+    "@cloudflare/vite-plugin": "^1.72.4",
+    "@tailwindcss/postcss": "^4.3.5",
+    "@tailwindcss/vite": "^4.3.5",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.4.0",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.6",
+    "wrangler": "^4.177.0"
   }
 }
