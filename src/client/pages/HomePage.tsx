@@ -1,14 +1,15 @@
-import { FC } from 'react';
-import { BackgroundElements } from '../components/Background';
-import { Header } from '../components/Header';
-import { Hero } from '../components/Hero';
-import { AboutSection } from '../components/About';
+import type { FC } from 'react';
+import { BackgroundElements } from '../components/background';
+import { Header } from '../components/header';
+import { Hero } from '../components/hero';
+import { AboutSection } from '../components/about';
+import { TelemetrySection } from '../components/Telemetry';
 import { OssSection } from '../components/OpenSource';
-import { Footer } from '../components/Footer';
-import { OutdoorSection } from '../components/Outdoor';
+import { OutdoorSection } from '../components/outdoor';
+import { Footer } from '../components/footer';
 
 export interface HomePageProps {
-  readme: string;
+  readme?: string;
 }
 
 const HomePage: FC<HomePageProps> = ({ readme }) => {
@@ -16,20 +17,21 @@ const HomePage: FC<HomePageProps> = ({ readme }) => {
     <>
       <BackgroundElements />
       <Header />
-      <Hero />
 
-      <main className="container mx-auto px-4 py-8">
+      <main>
+        <Hero />
         <AboutSection />
+        <TelemetrySection />
         <OssSection />
         <OutdoorSection />
 
-        {readme && (
+        {readme ? (
           <section
-            id="about"
+            id="readme"
             className="content-section max-w-4xl mx-auto my-12 p-8 rounded-md shadow-lg animate-fade-in"
             dangerouslySetInnerHTML={{ __html: readme }}
           />
-        )}
+        ) : null}
       </main>
 
       <Footer />
