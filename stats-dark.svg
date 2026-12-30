@@ -65,16 +65,16 @@
     <!-- KPI 2x2 Grid -->
     
       <text x="30" y="86" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="10" font-weight="600" letter-spacing="0.09em" fill="#94a3b8">LAST 12 MONTHS</text>
-      <text x="30" y="120" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', 'Helvetica Neue', sans-serif" font-size="31" font-weight="700" letter-spacing="-0.03em" fill="#f8fafc">9,127</text>
+      <text x="30" y="120" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', 'Helvetica Neue', sans-serif" font-size="31" font-weight="700" letter-spacing="-0.03em" fill="#f8fafc">9,140</text>
       <text x="30" y="138" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="10" fill="#64748b">rolling · 98.7% private</text>
 
       <text x="214" y="86" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="10" font-weight="600" letter-spacing="0.09em" fill="#94a3b8">ALL-TIME TOTAL</text>
-      <text x="214" y="120" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', 'Helvetica Neue', sans-serif" font-size="31" font-weight="700" letter-spacing="-0.03em" fill="#f8fafc">15,625</text>
+      <text x="214" y="120" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', 'Helvetica Neue', sans-serif" font-size="31" font-weight="700" letter-spacing="-0.03em" fill="#f8fafc">15,638</text>
       <text x="214" y="138" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="10" fill="#64748b">since Apr 2017 · 68% priv</text>
 
       <text x="30" y="170" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="10" font-weight="600" letter-spacing="0.09em" fill="#94a3b8">CURRENT STREAK</text>
-      <text x="30" y="204" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', 'Helvetica Neue', sans-serif" font-size="31" font-weight="700" letter-spacing="-0.03em" fill="#f8fafc">58d</text>
-      <text x="30" y="222" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="10" fill="#64748b">all-time best: 58 days</text>
+      <text x="30" y="204" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', 'Helvetica Neue', sans-serif" font-size="31" font-weight="700" letter-spacing="-0.03em" fill="#f8fafc">59d</text>
+      <text x="30" y="222" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="10" fill="#64748b">all-time best: 59 days</text>
 
       <text x="214" y="170" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="10" font-weight="600" letter-spacing="0.09em" fill="#94a3b8">FOLLOWERS</text>
       <text x="214" y="204" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', 'Helvetica Neue', sans-serif" font-size="31" font-weight="700" letter-spacing="-0.03em" fill="#f8fafc">277</text>
@@ -97,8 +97,8 @@
       <text x="424" y="151.5" text-anchor="end" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="9.5" fill="#64748b">1,250</text>
 <line x1="432" y1="94.0" x2="886" y2="94.0" stroke="rgba(148,163,184,0.13)" stroke-dasharray="3 4" stroke-width="1"/>
       <text x="424" y="97.5" text-anchor="end" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="9.5" fill="#64748b">2,500</text>
-    <path d="M 432.0 190.6 C 438.9 190.5, 459.5 193.0, 473.3 189.6 C 487.0 186.3, 500.8 173.2, 514.5 170.6 C 528.3 168.0, 542.1 184.4, 555.8 174.3 C 569.6 164.2, 583.3 110.4, 597.1 110.0 C 610.8 109.7, 624.6 160.9, 638.4 172.3 C 652.1 183.8, 665.9 176.0, 679.6 178.8 C 693.4 181.6, 707.2 187.8, 720.9 189.2 C 734.7 190.6, 748.4 189.9, 762.2 187.2 C 775.9 184.4, 789.7 174.1, 803.5 172.6 C 817.2 171.1, 831.0 187.5, 844.7 178.3 C 858.5 169.0, 879.1 127.3, 886.0 117.2 L 886.0 202.0 L 432.0 202.0 Z" fill="url(#areaGrad-dark)"/>
-    <path d="M 432.0 190.6 C 438.9 190.5, 459.5 193.0, 473.3 189.6 C 487.0 186.3, 500.8 173.2, 514.5 170.6 C 528.3 168.0, 542.1 184.4, 555.8 174.3 C 569.6 164.2, 583.3 110.4, 597.1 110.0 C 610.8 109.7, 624.6 160.9, 638.4 172.3 C 652.1 183.8, 665.9 176.0, 679.6 178.8 C 693.4 181.6, 707.2 187.8, 720.9 189.2 C 734.7 190.6, 748.4 189.9, 762.2 187.2 C 775.9 184.4, 789.7 174.1, 803.5 172.6 C 817.2 171.1, 831.0 187.5, 844.7 178.3 C 858.5 169.0, 879.1 127.3, 886.0 117.2" fill="none" stroke="url(#lineGrad-dark)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M 432.0 190.6 C 438.9 190.5, 459.5 193.0, 473.3 189.6 C 487.0 186.3, 500.8 173.2, 514.5 170.6 C 528.3 168.0, 542.1 184.4, 555.8 174.3 C 569.6 164.2, 583.3 110.4, 597.1 110.0 C 610.8 109.7, 624.6 160.9, 638.4 172.3 C 652.1 183.8, 665.9 176.0, 679.6 178.8 C 693.4 181.6, 707.2 187.8, 720.9 189.2 C 734.7 190.6, 748.4 189.9, 762.2 187.2 C 775.9 184.4, 789.7 174.1, 803.5 172.6 C 817.2 171.1, 831.0 187.6, 844.7 178.3 C 858.5 168.9, 879.1 126.9, 886.0 116.6 L 886.0 202.0 L 432.0 202.0 Z" fill="url(#areaGrad-dark)"/>
+    <path d="M 432.0 190.6 C 438.9 190.5, 459.5 193.0, 473.3 189.6 C 487.0 186.3, 500.8 173.2, 514.5 170.6 C 528.3 168.0, 542.1 184.4, 555.8 174.3 C 569.6 164.2, 583.3 110.4, 597.1 110.0 C 610.8 109.7, 624.6 160.9, 638.4 172.3 C 652.1 183.8, 665.9 176.0, 679.6 178.8 C 693.4 181.6, 707.2 187.8, 720.9 189.2 C 734.7 190.6, 748.4 189.9, 762.2 187.2 C 775.9 184.4, 789.7 174.1, 803.5 172.6 C 817.2 171.1, 831.0 187.6, 844.7 178.3 C 858.5 168.9, 879.1 126.9, 886.0 116.6" fill="none" stroke="url(#lineGrad-dark)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
     <circle cx="432.0" cy="190.6" r="2.6" fill="#00f0ff" stroke="#0c1614" stroke-width="1.2"/>
 <circle cx="473.3" cy="189.6" r="2.6" fill="#00f0ff" stroke="#0c1614" stroke-width="1.2"/>
 <circle cx="514.5" cy="170.6" r="2.6" fill="#00f0ff" stroke="#0c1614" stroke-width="1.2"/>
@@ -111,7 +111,7 @@
 <circle cx="762.2" cy="187.2" r="2.6" fill="#00f0ff" stroke="#0c1614" stroke-width="1.2"/>
 <circle cx="803.5" cy="172.6" r="2.6" fill="#00f0ff" stroke="#0c1614" stroke-width="1.2"/>
 <circle cx="844.7" cy="178.3" r="2.6" fill="#00f0ff" stroke="#0c1614" stroke-width="1.2"/>
-<circle cx="886.0" cy="117.2" r="2.6" fill="#00f0ff" stroke="#0c1614" stroke-width="1.2"/>
+<circle cx="886.0" cy="116.6" r="2.6" fill="#00f0ff" stroke="#0c1614" stroke-width="1.2"/>
     <text x="432.0" y="220" text-anchor="middle" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="9.5" fill="#64748b">Jan</text>
 <text x="473.3" y="220" text-anchor="middle" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="9.5" fill="#64748b">Feb</text>
 <text x="514.5" y="220" text-anchor="middle" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="9.5" fill="#64748b">Mar</text>
@@ -132,7 +132,7 @@
        <text x="267" y="251" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="8.6" fill="#64748b">Public</text>
        <rect x="314" y="244" width="7" height="7" rx="1.8" fill="#df00fe" fill-opacity="0.85"/>
        <text x="325" y="251" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="8.6" fill="#64748b">Private (anon)</text>
-    <text x="890" y="251" text-anchor="end" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="9.5" font-weight="600" fill="#fc28fb">2025 → 2026: +583% YoY</text>
+    <text x="890" y="251" text-anchor="end" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="9.5" font-weight="600" fill="#fc28fb">2025 → 2026: +584% YoY</text>
     <g clip-path="url(#yrClip-dark-2017)">
           <rect x="30.0" y="312.0" width="78.8" height="1.6" fill="#df00fe" fill-opacity="0.68"/>
           <rect x="30.0" y="313.6" width="78.8" height="2.4" fill="#00f0ff" fill-opacity="0.62"/>
@@ -199,10 +199,10 @@
 <g clip-path="url(#yrClip-dark-2026)">
           <rect x="811.2" y="272.0" width="78.8" height="42.5" fill="#df00fe" fill-opacity="0.92"/>
           <rect x="811.2" y="314.5" width="78.8" height="1.5" fill="#00f0ff" fill-opacity="0.95"/>
-          <title>2026: 9,103 (116 public · 8,987 private)</title>
+          <title>2026: 9,116 (116 public · 9,000 private)</title>
         </g>
       <text x="850.6" y="329" text-anchor="middle" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="8.6" fill="#f8fafc">2026</text>
-      <text x="850.6" y="268.0" text-anchor="middle" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="8" fill="#fc28fb">9,103</text>
+      <text x="850.6" y="268.0" text-anchor="middle" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="8" fill="#fc28fb">9,116</text>
 
     <!-- Footer -->
     <line x1="30" y1="340" x2="890" y2="340" stroke="rgba(148,163,184,0.14)" stroke-width="1"/>
