@@ -457,7 +457,8 @@
 <rect x="878.9" y="95.8" width="7.9" height="7.9" rx="2.1" fill="#38bdf8"><title>2026-12-29: 129 contributions</title></rect>
 <rect x="878.9" y="105.7" width="7.9" height="7.9" rx="2.1" fill="#38bdf8"><title>2026-12-30: 86 contributions</title></rect>
 <rect x="878.9" y="115.6" width="7.9" height="7.9" rx="2.1" fill="#bae6fd"><title>2026-12-31: 32 contributions</title></rect>
-<rect x="878.9" y="125.5" width="7.9" height="7.9" rx="2.1" fill="#bae6fd"><title>2027-01-01: 8 contributions</title></rect>
+<rect x="878.9" y="125.5" width="7.9" height="7.9" rx="2.1" fill="#bae6fd"><title>2027-01-01: 16 contributions</title></rect>
+<rect x="878.9" y="135.4" width="7.9" height="7.9" rx="2.1" fill="#edf2f7"><title>2027-01-02: 0 contributions</title></rect>
 
     <text x="362" y="190" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="9.2" fill="#64748b">peak day: 498 contributions</text>
     <text x="799" y="190" text-anchor="end" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="9" fill="#64748b">Less</text>
